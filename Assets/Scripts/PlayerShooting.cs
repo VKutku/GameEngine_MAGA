@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,26 +6,25 @@ public class PlayerShooting : MonoBehaviour
     [Header("Input Settings")]
     [SerializeField] private InputActionReference fireAction;
 
-    [Header("References")]
-    [SerializeField] private GameObject bulletPrefab;
-    [SerializeField] private Transform firePoint;
-
-    [Header("Object Pool Settings")]
-    [SerializeField] private int poolSize = 20;
-    private List<GameObject> bulletPool;
-
-    [Header("Weapon Settings")]
+    [Header("Raycast & Weapon Settings")]
+    [SerializeField] private Camera playerCamera;
+    [SerializeField] private float damage = 24f;
     [SerializeField] private float fireRate = 0.2f;
+    [SerializeField] private float range = 100f;
+    [SerializeField] private LayerMask hitLayers = ~0;
+
     private float nextFireTime = 0f;
 
-    private void Start()
+    private void Awake()
     {
-        InitializePool();
+        if (playerCamera == null)
+        {
+            playerCamera = Camera.main;
+        }
     }
 
     private void OnEnable()
     {
-        
         if (fireAction != null)
         {
             fireAction.action.Enable();
@@ -43,34 +41,6 @@ public class PlayerShooting : MonoBehaviour
         }
     }
 
-    private void InitializePool()
-    {
-        bulletPool = new List<GameObject>();
-
-        for (int i = 0; i < poolSize; i++)
-        {
-            GameObject obj = Instantiate(bulletPrefab);
-            obj.SetActive(false);
-            bulletPool.Add(obj);
-        }
-    }
-
-    private GameObject GetPooledBullet()
-    {
-        for (int i = 0; i < bulletPool.Count; i++)
-        {
-            if (!bulletPool[i].activeInHierarchy)
-            {
-                return bulletPool[i];
-            }
-        }
-
-        GameObject newObj = Instantiate(bulletPrefab);
-        newObj.SetActive(false);
-        bulletPool.Add(newObj);
-        return newObj;
-    }
-
     private void OnFirePerformed(InputAction.CallbackContext context)
     {
         if (Time.time >= nextFireTime)
@@ -82,11 +52,17 @@ public class PlayerShooting : MonoBehaviour
 
     private void Shoot()
     {
-        GameObject bullet = GetPooledBullet();
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
-        bullet.transform.position = firePoint.position;
-        bullet.transform.rotation = firePoint.rotation;
+        if (Physics.Raycast(ray, out RaycastHit hit, range, hitLayers))
+        {
+            Debug.DrawLine(ray.origin, hit.point, Color.red, 1f);
 
-        bullet.SetActive(true);
+            ZombieLimb limb = hit.collider.GetComponent<ZombieLimb>();
+            if (limb != null)
+            {
+                limb.TakeLimbDamage(damage);
+            }
+        }
     }
 }
