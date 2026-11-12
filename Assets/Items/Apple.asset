@@ -16,9 +16,9 @@ MonoBehaviour:
   maxStackSize: 3
   dropAmounts:
   - amount: 1
-    chance: 100
+    chance: 60
   - amount: 2
-    chance: 100
+    chance: 30
   - amount: 3
-    chance: 100
-  value: 0
+    chance: 10
+  value: 200

@@ -15,14 +15,14 @@ MonoBehaviour:
   itemName: Bandage
   maxStackSize: 5
   dropAmounts:
-  - amount: 0
-    chance: 0
-  - amount: 0
-    chance: 0
-  - amount: 0
-    chance: 0
-  - amount: 0
-    chance: 0
-  - amount: 0
-    chance: 0
-  value: 0
+  - amount: 1
+    chance: 10
+  - amount: 2
+    chance: 10
+  - amount: 3
+    chance: 10
+  - amount: 4
+    chance: 20
+  - amount: 5
+    chance: 50
+  value: 100
