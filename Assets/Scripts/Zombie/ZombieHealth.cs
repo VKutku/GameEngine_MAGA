@@ -25,7 +25,7 @@ public class ZombieHealth : MonoBehaviour
         if (isDead) return;
 
         currentMainHP -= damage;
-        Debug.Log($"[ZOMBIE] Ana Can: {currentMainHP} / {maxMainHP}");
+        Debug.Log($"[ZOMBIE] Main HP: {currentMainHP} / {maxMainHP}");
 
         if (currentMainHP <= 0f)
         {
@@ -40,12 +40,12 @@ public class ZombieHealth : MonoBehaviour
         switch (limbType)
         {
             case LimbType.Head:
-                Debug.Log("[ZOMBIE] Kafa koptu! Anında ölüm.");
+                Debug.Log("[ZOMBIE] Head destroyed! Instant death.");
                 Die();
                 break;
 
             case LimbType.Torso:
-                Debug.Log("[ZOMBIE] Gövde parçalandı! Ölüm.");
+                Debug.Log("[ZOMBIE] Torso destroyed! Death.");
                 Die();
                 break;
 
@@ -55,12 +55,12 @@ public class ZombieHealth : MonoBehaviour
                 if (destroyedArmsCount == 1)
                 {
                     currentAttackDamage *= 0.5f;
-                    Debug.Log($"[ZOMBIE] 1 Kol koptu! Yeni Saldırı Gücü: {currentAttackDamage}");
+                    Debug.Log($"[ZOMBIE] 1 arm severed! New attack damage: {currentAttackDamage}");
                 }
                 else if (destroyedArmsCount >= 2)
                 {
                     currentAttackDamage = 0f;
-                    Debug.Log("[ZOMBIE] 2 Kol da koptu! Artık hasar veremez.");
+                    Debug.Log("[ZOMBIE] Both arms severed! Can no longer deal damage.");
                 }
                 break;
 
@@ -70,13 +70,13 @@ public class ZombieHealth : MonoBehaviour
                 if (destroyedLegsCount == 1)
                 {
                     currentMoveSpeed *= 0.5f;
-                    Debug.Log($"[ZOMBIE] 1 Bacak koptu! Yeni Hız: {currentMoveSpeed}");
+                    Debug.Log($"[ZOMBIE] 1 leg severed! New speed: {currentMoveSpeed}");
                 }
                 else if (destroyedLegsCount >= 2)
                 {
                     currentMoveSpeed *= 0.5f;
                     isCrawling = true;
-                    Debug.Log($"[ZOMBIE] 2 Bacak da koptu! Sürünme (Crawling) moduna geçti. Hız: {currentMoveSpeed}");
+                    Debug.Log($"[ZOMBIE] Both legs severed! Switched to crawling mode. Speed: {currentMoveSpeed}");
                 }
                 break;
         }
@@ -88,7 +88,7 @@ public class ZombieHealth : MonoBehaviour
         isDead = true;
         currentMainHP = 0f;
 
-        Debug.Log("[ZOMBIE] ZOMBİ ÖLDÜ!");
+        Debug.Log("[ZOMBIE] ZOMBIE DIED!");
         gameObject.SetActive(false);
     }
 }

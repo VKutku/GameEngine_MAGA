@@ -38,7 +38,7 @@ public class PlayerCrouch : MonoBehaviour
 
     void HandleCrouch()
     {
-        // Sadece yüksekliği değiştiriyoruz, merkezi ve konumu ellemiyoruz
+       // Sadece yüksekliği değiştiriyoruz, merkezi ve konumu ellemiyoruz
         if (inputActions.Movement.Crouch.IsPressed())
         {
             controller.height = crouchHeight;

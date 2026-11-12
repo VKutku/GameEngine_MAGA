@@ -38,7 +38,7 @@ public class ZombieLimb : MonoBehaviour
         currentLimbHP -= baseDamage;
 
         float damageToMain = baseDamage * mainHPDamageMultiplier;
-        Debug.Log($"[UZUV VURULDU: {limbType}] Kalan Uzuv Canı: {currentLimbHP} | Ana Cana Giden Hasar: {damageToMain}");
+        Debug.Log($"[LIMB HIT: {limbType}] Remaining Limb HP: {currentLimbHP} | Damage to Main HP: {damageToMain}");
 
         parentZombieHealth.TakeMainDamage(damageToMain);
 
