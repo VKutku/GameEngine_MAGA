@@ -9,10 +9,12 @@ public class PlayerCrouch : MonoBehaviour
 
     private MovementSystem inputActions;
     private CharacterController controller;
+    private PlayerMovement playerMovement;
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        playerMovement = GetComponent<PlayerMovement>();
         inputActions = new MovementSystem();
 
         if (controller != null)
@@ -38,14 +40,8 @@ public class PlayerCrouch : MonoBehaviour
 
     void HandleCrouch()
     {
-       // Sadece yüksekliği değiştiriyoruz, merkezi ve konumu ellemiyoruz
-        if (inputActions.Movement.Crouch.IsPressed())
-        {
-            controller.height = crouchHeight;
-        }
-        else
-        {
-            controller.height = standingHeight;
-        }
+        bool shouldBeLow = inputActions.Movement.Crouch.IsPressed() || (playerMovement != null && playerMovement.IsSliding);
+        float targetHeight = shouldBeLow ? crouchHeight : standingHeight;
+        controller.height = Mathf.Lerp(controller.height, targetHeight, 12f * Time.deltaTime);
     }
 }
