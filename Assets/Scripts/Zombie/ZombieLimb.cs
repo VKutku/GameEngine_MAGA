@@ -18,6 +18,13 @@ public class ZombieLimb : MonoBehaviour
     [SerializeField] private float maxLimbHP = 72f;
     [SerializeField] private float mainHPDamageMultiplier = 0.75f;
 
+    [Header("Multi-Part Limb Settings (Optional)")]
+    [Tooltip("For lower parts (e.g. LeftLowerArm), assign the upper part's ZombieLimb here.")]
+    [SerializeField] private ZombieLimb mainLimb;
+
+    [Tooltip("For upper parts (e.g. LeftUpperArm), assign the lower part GameObject here so both detach together.")]
+    [SerializeField] private GameObject connectedLowerPart;
+
     [Header("Detach Settings")]
     [SerializeField] private float disappearDelay = 3f;
 
@@ -33,6 +40,12 @@ public class ZombieLimb : MonoBehaviour
 
     public void TakeLimbDamage(float baseDamage)
     {
+        if (mainLimb != null)
+        {
+            mainLimb.TakeLimbDamage(baseDamage);
+            return;
+        }
+
         if (isDestroyed || parentZombieHealth == null) return;
 
         currentLimbHP -= baseDamage;
@@ -51,30 +64,47 @@ public class ZombieLimb : MonoBehaviour
     private void DestroyLimb()
     {
         isDestroyed = true;
-        parentZombieHealth.OnLimbDestroyed(limbType);
 
         if (limbType != LimbType.Torso && gameObject.activeInHierarchy)
         {
             DetachAndDrop();
         }
+
+        parentZombieHealth.OnLimbDestroyed(limbType);
     }
 
     private void DetachAndDrop()
     {
-        transform.SetParent(null);
+        DetachPart(gameObject);
 
-        Rigidbody rb = gameObject.GetComponent<Rigidbody>();
-        if (rb == null)
+        if (connectedLowerPart != null && connectedLowerPart.activeInHierarchy)
         {
-            rb = gameObject.AddComponent<Rigidbody>();
+            DetachPart(connectedLowerPart);
         }
 
         StartCoroutine(DisappearRoutine());
     }
 
+    private void DetachPart(GameObject part)
+    {
+        part.transform.SetParent(null);
+
+        Rigidbody rb = part.GetComponent<Rigidbody>();
+        if (rb == null)
+        {
+            rb = part.AddComponent<Rigidbody>();
+        }
+    }
+
     private IEnumerator DisappearRoutine()
     {
         yield return new WaitForSeconds(disappearDelay);
+
         gameObject.SetActive(false);
+
+        if (connectedLowerPart != null)
+        {
+            connectedLowerPart.SetActive(false);
+        }
     }
 }

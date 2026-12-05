@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class ZombieHealth : MonoBehaviour
@@ -7,13 +8,22 @@ public class ZombieHealth : MonoBehaviour
     private float currentMainHP;
     private bool isDead = false;
 
-    [Header("Combat & Movement Stats (For Future AI)")]
+    [Header("Combat & Movement Stats")]
     [SerializeField] private float currentMoveSpeed = 4f;
     [SerializeField] private float currentAttackDamage = 20f;
 
     private int destroyedArmsCount = 0;
     private int destroyedLegsCount = 0;
     private bool isCrawling = false;
+
+    public float CurrentMoveSpeed => currentMoveSpeed;
+    public float CurrentAttackDamage => currentAttackDamage;
+    public bool IsCrawling => isCrawling;
+    public bool IsDead => isDead;
+
+    public event Action<float> OnMoveSpeedChanged;
+    public event Action OnStartedCrawling;
+    public event Action OnDied;
 
     private void Awake()
     {
@@ -70,12 +80,15 @@ public class ZombieHealth : MonoBehaviour
                 if (destroyedLegsCount == 1)
                 {
                     currentMoveSpeed *= 0.5f;
+                    OnMoveSpeedChanged?.Invoke(currentMoveSpeed);
                     Debug.Log($"[ZOMBIE] 1 leg severed! New speed: {currentMoveSpeed}");
                 }
                 else if (destroyedLegsCount >= 2)
                 {
                     currentMoveSpeed *= 0.5f;
                     isCrawling = true;
+                    OnMoveSpeedChanged?.Invoke(currentMoveSpeed);
+                    OnStartedCrawling?.Invoke();
                     Debug.Log($"[ZOMBIE] Both legs severed! Switched to crawling mode. Speed: {currentMoveSpeed}");
                 }
                 break;
@@ -89,6 +102,6 @@ public class ZombieHealth : MonoBehaviour
         currentMainHP = 0f;
 
         Debug.Log("[ZOMBIE] ZOMBIE DIED!");
-        gameObject.SetActive(false);
+        OnDied?.Invoke();
     }
 }
