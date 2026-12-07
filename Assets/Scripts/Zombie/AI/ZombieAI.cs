@@ -28,6 +28,8 @@ public class ZombieAI : MonoBehaviour
     private static readonly int IsCrawlingHash = Animator.StringToHash("IsCrawling");
     private static readonly int AttackHash = Animator.StringToHash("Attack");
     private static readonly int DieHash = Animator.StringToHash("Die");
+    private static readonly int BiteHash = Animator.StringToHash("Bite");
+    private static readonly int CrawlSpeedHash = Animator.StringToHash("CrawlSpeed");
 
     public NavMeshAgent Agent { get; private set; }
     public ZombieHealth Health { get; private set; }
@@ -162,13 +164,21 @@ public class ZombieAI : MonoBehaviour
     public void PerformAttack()
     {
         nextAttackTime = Time.time + attackCooldown;
-        
-        TriggerAttackAnimation();
+
+        if (Health.HasNoArms)
+        {
+            TriggerBiteAnimation();
+        }
+        else
+        {
+            TriggerAttackAnimation();
+        }
 
         if (targetHealth != null && !targetHealth.IsDead)
         {
             float damage = Health.CurrentAttackDamage;
-            Debug.Log($"[ZOMBIE AI] Attacked player for {damage} damage.");
+            string attackType = Health.HasNoArms ? "Bit" : "Attacked";
+            Debug.Log($"[ZOMBIE AI] {attackType} player for {damage} damage.");
             targetHealth.TakeDamage(damage);
         }
     }
@@ -203,11 +213,20 @@ public class ZombieAI : MonoBehaviour
         {
             Agent.speed = newSpeed;
         }
+
+        if (Health.IsCrawling)
+        {
+            float crawlAnimMultiplier = Health.DestroyedLegsCount >= 2 ? 0.5f : 1f;
+            SetCrawlAnimationSpeed(crawlAnimMultiplier);
+        }
     }
 
     private void HandleStartedCrawling()
     {
         if (Health.IsDead) return;
+
+        SetCrawlingAnimation(true);
+        SetCrawlAnimationSpeed(1f);
 
         if (StateMachine.CurrentState == ChaseState)
         {
@@ -252,6 +271,22 @@ public class ZombieAI : MonoBehaviour
         }
     }
     
+    public void TriggerBiteAnimation()
+    {
+        if (animator != null)
+        {
+            animator.SetTrigger(BiteHash);
+        }
+    }
+
+    public void SetCrawlAnimationSpeed(float speedMultiplier)
+    {
+        if (animator != null)
+        {
+            animator.SetFloat(CrawlSpeedHash, speedMultiplier);
+        }
+    } 
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

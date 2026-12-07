@@ -14,6 +14,7 @@ public class ZombieIdleState : IZombieState
         Debug.Log("[ZOMBIE AI] State -> Idle");
         ai.StopMovement();
         ai.SetChasingAnimation(false);
+        ai.SetCrawlingAnimation(ai.Health.IsCrawling);
     }
 
     public void Update()

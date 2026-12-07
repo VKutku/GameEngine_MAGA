@@ -11,6 +11,7 @@ public class ZombieHealth : MonoBehaviour
     [Header("Combat & Movement Stats")]
     [SerializeField] private float currentMoveSpeed = 4f;
     [SerializeField] private float currentAttackDamage = 20f;
+    [SerializeField] private float biteAttackDamage = 5f;
 
     private int destroyedArmsCount = 0;
     private int destroyedLegsCount = 0;
@@ -18,6 +19,8 @@ public class ZombieHealth : MonoBehaviour
 
     public float CurrentMoveSpeed => currentMoveSpeed;
     public float CurrentAttackDamage => currentAttackDamage;
+    public int DestroyedLegsCount => destroyedLegsCount;
+    public bool HasNoArms => destroyedArmsCount >= 2;
     public bool IsCrawling => isCrawling;
     public bool IsDead => isDead;
 
@@ -69,8 +72,8 @@ public class ZombieHealth : MonoBehaviour
                 }
                 else if (destroyedArmsCount >= 2)
                 {
-                    currentAttackDamage = 0f;
-                    Debug.Log("[ZOMBIE] Both arms severed! Can no longer deal damage.");
+                    currentAttackDamage = biteAttackDamage;
+                    Debug.Log($"[ZOMBIE] Both arms severed! Switched to bite attack. Damage: {currentAttackDamage}");
                 }
                 break;
 
@@ -80,16 +83,16 @@ public class ZombieHealth : MonoBehaviour
                 if (destroyedLegsCount == 1)
                 {
                     currentMoveSpeed *= 0.5f;
+                    isCrawling = true;
                     OnMoveSpeedChanged?.Invoke(currentMoveSpeed);
-                    Debug.Log($"[ZOMBIE] 1 leg severed! New speed: {currentMoveSpeed}");
+                    OnStartedCrawling?.Invoke();
+                    Debug.Log($"[ZOMBIE] 1 leg severed! Switched to fast crawling. Speed: {currentMoveSpeed}");
                 }
                 else if (destroyedLegsCount >= 2)
                 {
                     currentMoveSpeed *= 0.5f;
-                    isCrawling = true;
                     OnMoveSpeedChanged?.Invoke(currentMoveSpeed);
-                    OnStartedCrawling?.Invoke();
-                    Debug.Log($"[ZOMBIE] Both legs severed! Switched to crawling mode. Speed: {currentMoveSpeed}");
+                    Debug.Log($"[ZOMBIE] Both legs severed! Switched to slow crawling. Speed: {currentMoveSpeed}");
                 }
                 break;
         }
