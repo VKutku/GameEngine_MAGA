@@ -21,6 +21,12 @@ public class PlayerChestInteraction : MonoBehaviour
 
     private void Start()
     {
+        RefreshChests();
+    }
+
+    public void RefreshChests()
+    {
+        CloseChest();
         chests = FindObjectsByType<LootChest>();
     }
 
