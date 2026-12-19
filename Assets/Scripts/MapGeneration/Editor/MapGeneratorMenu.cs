@@ -10,178 +10,340 @@ namespace LowPolyMapGen.Editor
     {
         private const string PrefabFolder = "Assets/Prefabs/MapGen";
         private const string AssetFolder = "Assets/Prefabs/MapGen/Assets";
+        private const string FloorPresetsRoot = "Assets/Prefabs/MapGen/FloorPresets";
         private const string BurakScenePath = "Assets/Scenes/Burak.unity";
+        private const string DollhouseRoot = "Assets/LowPolyInteriorsFree/Prefabs";
+        private const string CityBuilderRoot = "Assets/Art/CityBuilder/FBX";
 
-        [MenuItem("Tools/LowPoly Map/Setup Full Playtest (Player + Hook + Chests + Zombies)")]
-        public static void SetupFullPlaytest()
+        [MenuItem("Tools/City Map/Create Brand-New City Scene (From Scratch)", false, 0)]
+        public static void CreateBrandNewCityScene()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+
+            Scene newScene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            SetupFullCityPlaytest();
+
+            string savePath = "Assets/Scenes/City_Playtest.unity";
+            EditorSceneManager.SaveScene(newScene, savePath);
+            Debug.Log($"[CityMapGen] Brand-new city scene created and saved at '{savePath}'.");
+        }
+
+        [MenuItem("Tools/City Map/Setup Full City Playtest (Current Scene)", false, 1)]
+        public static void SetupFullCityPlaytest()
         {
             Scene activeScene = SceneManager.GetActiveScene();
             if (IsProtectedTeammateScene(activeScene))
             {
                 EditorUtility.DisplayDialog(
                     "Protected Scene",
-                    $"'{activeScene.name}' is a shared/teammate scene. Please open 'Utku' or 'MapGen' scene first so teammate scenes stay untouched.",
+                    $"'{activeScene.name}' is a shared/teammate scene. Please open 'City_Playtest', 'Street2', or 'Utku' scene first so teammate scenes stay untouched.",
                     "OK");
                 return;
             }
 
-            MapGenerator generator = FindOrCreateGenerator();
+            // Destroy any old CityMapGenerator so we always start clean with fresh default settings
+            CityMapGenerator oldCity = Object.FindAnyObjectByType<CityMapGenerator>(FindObjectsInactive.Include);
+            if (oldCity != null)
+                Undo.DestroyObjectImmediate(oldCity.gameObject);
 
-            // 1. Create & assign LootChest prefab + existing Zombie prefabs
-            AssignChestsAndZombiesInternal(generator);
+            GameObject cityObj = new GameObject("CityMapGenerator");
+            Undo.RegisterCreatedObjectUndo(cityObj, "Create Fresh CityMapGenerator");
+            CityMapGenerator city = cityObj.AddComponent<CityMapGenerator>();
 
-            // 2. Ensure the scene has a Player with GrapplingHook (cloned from Burak.unity without saving Burak.unity)
+            // Ensure a bright, crisp sunny Directional Light exists
+            Light sun = Object.FindAnyObjectByType<Light>();
+            if (sun == null)
+            {
+                GameObject sunObj = new GameObject("Directional Light");
+                sun = sunObj.AddComponent<Light>();
+                sun.type = LightType.Directional;
+            }
+            if (sun.type == LightType.Directional)
+            {
+                sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+                sun.color = new Color(1.0f, 0.97f, 0.90f);
+                sun.intensity = 1.25f;
+                sun.shadows = LightShadows.Soft;
+            }
+
+            // 1. Bind curated DOLLHOUSE furniture + CityBuilder vehicles/parks/skyscrapers
+            AutoBindCityAssets(city);
+
+            // 2. Create/assign LootChest prefab & Zombie prefabs
+            EnsureLootChestAndZombies(out GameObject chestPrefab, out GameObject[] zombies);
+            city.lootChestPrefab = chestPrefab;
+            city.maxLootChests = 16;
+            city.zombiePrefabs = zombies;
+            city.zombieCount = 22;
+
+            // 3. Ensure Playtest Player with GrapplingHook + Canvas
             GameObject player = EnsurePlaytestPlayer(activeScene);
             if (player != null)
             {
-                generator.playerTransform = player.transform;
-                generator.teleportPlayerOnGenerate = true;
+                city.playerTransform = player.transform;
+                city.teleportPlayerOnGenerate = true;
             }
 
-            // Disable old standalone flat Ground or extra free-cam Main Camera if present
             DisableLegacySceneHelpers(activeScene, player);
 
-            generator.showHUD = false;
-            generator.buildNavMeshOnGenerate = true;
-            generator.GenerateRandomMap();
+            city.showHUD = false;
+            city.buildNavMeshOnGenerate = true;
+            city.GenerateRandomCity();
 
             if (player != null)
-                generator.TeleportPlayerToSpawn();
+                city.TeleportPlayerToSpawn();
 
-            EditorUtility.SetDirty(generator);
+            EditorUtility.SetDirty(city);
             EditorSceneManager.MarkSceneDirty(activeScene);
-            Selection.activeGameObject = generator.gameObject;
+            Selection.activeGameObject = city.gameObject;
 
-            Debug.Log("[LowPolyMapGen] Playtest ready! Press Play -> Slot 1: Weapon, Slot 2: Grappling Hook, E: Open Chest, F1: Seed HUD, F5: New Random Map.");
+            Debug.Log("[CityMapGen] Fresh Organic City Playtest ready! Press Play -> 1: Weapon, 2: Grapple Hook, E: Open Chest, F1: Seed HUD, F5: New Random City.");
         }
 
-        [MenuItem("Tools/LowPoly Map/Assign Chest & Zombie Prefabs Only")]
-        public static void AssignChestsAndZombiesOnly()
+        [MenuItem("Tools/City Map/Generate Random City", false, 20)]
+        public static void GenerateRandomCityMenu()
         {
-            MapGenerator generator = FindOrCreateGenerator();
-            AssignChestsAndZombiesInternal(generator);
-            generator.RegenerateCurrentSeed();
-            EditorUtility.SetDirty(generator);
-            Selection.activeGameObject = generator.gameObject;
+            CityMapGenerator city = FindOrCreateCityGenerator();
+            if (city.modularKit == null || city.modularKit.sofas == null || city.modularKit.sofas.Length == 0)
+                AutoBindCityAssets(city);
+            city.useFixedSeed = false;
+            city.GenerateRandomCity();
+            Selection.activeGameObject = city.gameObject;
         }
 
-        [MenuItem("Tools/LowPoly Map/Add MapGenerator To Current Scene (Player Safe)")]
-        public static void AddToCurrentScene()
-        {
-            MapGenerator generator = FindOrCreateGenerator();
-            generator.GenerateRandomMap();
-            Selection.activeGameObject = generator.gameObject;
-        }
-
-        [MenuItem("Tools/LowPoly Map/Setup Free-Cam Preview Scene")]
-        public static void SetupPreviewScene()
-        {
-            MapGenerator generator = FindOrCreateGenerator();
-
-            Camera cam = Camera.main;
-            if (cam != null)
-            {
-                cam.transform.position = new Vector3(0f, 130f, -200f);
-                cam.transform.LookAt(new Vector3(0f, 15f, 0f));
-                cam.farClipPlane = 1200f;
-
-                if (cam.GetComponent<FlyCamera>() == null)
-                    cam.gameObject.AddComponent<FlyCamera>();
-            }
-
-            generator.showHUD = true;
-            generator.GenerateRandomMap();
-            Selection.activeGameObject = generator.gameObject;
-        }
-
-        [MenuItem("Tools/LowPoly Map/Generate Random Map")]
-        public static void GenerateRandomMap()
-        {
-            MapGenerator generator = FindOrCreateGenerator();
-            generator.useFixedSeed = false;
-            generator.GenerateRandomMap();
-            Selection.activeGameObject = generator.gameObject;
-        }
-
-        [MenuItem("Tools/LowPoly Map/Regenerate Current Seed")]
+        [MenuItem("Tools/City Map/Regenerate Current City Seed", false, 21)]
         public static void RegenerateCurrentSeed()
         {
-            MapGenerator generator = Object.FindAnyObjectByType<MapGenerator>();
-            if (generator == null)
+            CityMapGenerator city = Object.FindAnyObjectByType<CityMapGenerator>();
+            if (city == null)
             {
-                Debug.LogWarning("[LowPolyMapGen] No MapGenerator found in the active scene.");
+                Debug.LogWarning("[CityMapGen] No CityMapGenerator found in the active scene.");
                 return;
             }
-            generator.RegenerateCurrentSeed();
-            Selection.activeGameObject = generator.gameObject;
+            city.RegenerateCurrentSeed();
+            Selection.activeGameObject = city.gameObject;
         }
 
-        [MenuItem("Tools/LowPoly Map/Copy Current Seed")]
+        [MenuItem("Tools/City Map/Copy Current City Seed", false, 22)]
         public static void CopyCurrentSeed()
         {
-            MapGenerator generator = Object.FindAnyObjectByType<MapGenerator>();
-            if (generator == null)
+            CityMapGenerator city = Object.FindAnyObjectByType<CityMapGenerator>();
+            if (city == null)
             {
-                Debug.LogWarning("[LowPolyMapGen] No MapGenerator found in the active scene.");
+                Debug.LogWarning("[CityMapGen] No CityMapGenerator found in the active scene.");
                 return;
             }
-            GUIUtility.systemCopyBuffer = generator.LastGeneratedSeed.ToString();
-            Debug.Log($"[LowPolyMapGen] Copied seed '{generator.LastGeneratedSeed}' to clipboard.");
+            GUIUtility.systemCopyBuffer = city.LastGeneratedSeed.ToString();
+            Debug.Log($"[CityMapGen] Copied seed '{city.LastGeneratedSeed}' to clipboard.");
         }
 
-        [MenuItem("Tools/LowPoly Map/Create & Assign Default Prefabs")]
-        public static void CreateAndAssignDefaultPrefabs()
+        [MenuItem("Tools/City Map/Floor Presets/1. Create Template - Wide (3x3 - 12x12m)", false, 40)]
+        public static void CreateWideFloorTemplate()
         {
+            CreateFloorPresetTemplate(FloorSizeType.Wide_3x3);
+        }
+
+        [MenuItem("Tools/City Map/Floor Presets/2. Create Template - Narrow (2x3 - 8x12m)", false, 41)]
+        public static void CreateNarrowFloorTemplate()
+        {
+            CreateFloorPresetTemplate(FloorSizeType.Narrow_2x3);
+        }
+
+        [MenuItem("Tools/City Map/Floor Presets/3. Save Selected Template As Preset", false, 42)]
+        public static void SaveSelectedTemplateAsPreset()
+        {
+            GameObject selected = Selection.activeGameObject;
+            FloorInteriorPreset presetComp = null;
+
+            if (selected != null)
+            {
+                presetComp = selected.GetComponentInParent<FloorInteriorPreset>();
+                if (presetComp == null)
+                    presetComp = selected.GetComponentInChildren<FloorInteriorPreset>(true);
+            }
+
+            if (presetComp == null)
+                presetComp = Object.FindAnyObjectByType<FloorInteriorPreset>();
+
+            if (presetComp == null)
+            {
+                EditorUtility.DisplayDialog(
+                    "Template Not Found",
+                    "Önce 'Tools > City Map > Floor Presets > Create Template' ile bir kat şablonu oluşturup InteriorContent içini döşeyin.",
+                    "Tamam");
+                return;
+            }
+
+            string subFolder = presetComp.floorSize == FloorSizeType.Wide_3x3 ? "Wide" : "Narrow";
             EnsureFolder("Assets", "Prefabs");
             EnsureFolder("Assets/Prefabs", "MapGen");
-            EnsureFolder(PrefabFolder, "Assets");
+            EnsureFolder(PrefabFolder, "FloorPresets");
+            EnsureFolder(FloorPresetsRoot, subFolder);
 
-            int grappleLayer = LayerMask.NameToLayer("Grappleable");
+            string targetDir = $"{FloorPresetsRoot}/{subFolder}";
+            int existingCount = AssetDatabase.FindAssets("t:Prefab", new[] { targetDir }).Length;
+            string defaultName = $"{subFolder}_Preset_{(existingCount + 1):00}";
 
-            Dictionary<Mesh, Mesh> savedMeshes = new Dictionary<Mesh, Mesh>();
-            Dictionary<Material, Material> savedMaterials = new Dictionary<Material, Material>();
+            string savePath = EditorUtility.SaveFilePanelInProject(
+                "Save Floor Interior Preset",
+                defaultName,
+                "prefab",
+                $"Select where to save this {subFolder} floor preset prefab:",
+                targetDir);
 
-            GameObject cabin = SaveAsPrefab("Cabin", LowPolyModels.CreateStructure(StructureType.Cabin, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject house = SaveAsPrefab("House", LowPolyModels.CreateStructure(StructureType.House, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject barn = SaveAsPrefab("Barn", LowPolyModels.CreateStructure(StructureType.Barn, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject camp = SaveAsPrefab("Camp", LowPolyModels.CreateStructure(StructureType.Camp, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject watchtower = SaveAsPrefab("Watchtower", LowPolyModels.CreateStructure(StructureType.Watchtower, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject outpost = SaveAsPrefab("Outpost", LowPolyModels.CreateStructure(StructureType.Outpost, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject stoneArch = SaveAsPrefab("StoneArch", LowPolyModels.CreateStructure(StructureType.StoneArch, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject rockPillar = SaveAsPrefab("RockPillar", LowPolyModels.CreateStructure(StructureType.RockPillar, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject grapplePole = SaveAsPrefab("GrapplePole", LowPolyModels.CreateStructure(StructureType.GrapplePole, Vector3.zero, Quaternion.identity, null), savedMeshes, savedMaterials, grappleLayer);
+            if (string.IsNullOrEmpty(savePath))
+                return;
 
-            GameObject pine = SaveAsPrefab("PineTree", LowPolyModels.CreatePineTree(Vector3.zero, Quaternion.identity, 1f, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject oak = SaveAsPrefab("OakTree", LowPolyModels.CreateOakTree(Vector3.zero, Quaternion.identity, 1f, null), savedMeshes, savedMaterials, grappleLayer);
-            GameObject rock = SaveAsPrefab("Rock", LowPolyModels.CreateRock(Vector3.zero, Quaternion.identity, Vector3.one, null), savedMeshes, savedMaterials, grappleLayer);
-            // Bushes remain on Default layer with no collider
-            GameObject bush = SaveAsPrefab("Bush", LowPolyModels.CreateBush(Vector3.zero, Quaternion.identity, 1f, null), savedMeshes, savedMaterials, -1);
+            // Clone ONLY InteriorContent (zero guide objects!) at origin and save as clean prefab
+            GameObject tempCopy = Object.Instantiate(presetComp.gameObject);
+            tempCopy.name = System.IO.Path.GetFileNameWithoutExtension(savePath);
+            tempCopy.transform.SetParent(null, false);
+            tempCopy.transform.position = Vector3.zero;
+            tempCopy.transform.rotation = Quaternion.identity;
+            tempCopy.transform.localScale = Vector3.one;
+
+            PrefabUtility.SaveAsPrefabAsset(tempCopy, savePath);
+            Object.DestroyImmediate(tempCopy);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            MapGenerator generator = Object.FindAnyObjectByType<MapGenerator>();
-            if (generator != null)
+            ReloadSavedFloorPresetsMenu();
+            Debug.Log($"[CityMapGen] Saved floor preset to '{savePath}' and updated CityMapGenerator!");
+        }
+
+        [MenuItem("Tools/City Map/Floor Presets/4. Reload All Saved Presets Into CityMapGenerator", false, 43)]
+        public static void ReloadSavedFloorPresetsMenu()
+        {
+            CityMapGenerator city = Object.FindAnyObjectByType<CityMapGenerator>(FindObjectsInactive.Include);
+            if (city == null)
             {
-                Undo.RecordObject(generator, "Assign Default Prefabs");
-                generator.cabinPrefabs = new[] { cabin };
-                generator.housePrefabs = new[] { house };
-                generator.barnPrefabs = new[] { barn };
-                generator.campPrefabs = new[] { camp };
-                generator.watchtowerPrefabs = new[] { watchtower };
-                generator.outpostPrefabs = new[] { outpost };
-                generator.stoneArchPrefabs = new[] { stoneArch };
-                generator.rockPillarPrefabs = new[] { rockPillar };
-                generator.grapplePolePrefabs = new[] { grapplePole };
-                generator.pineTreePrefabs = new[] { pine };
-                generator.oakTreePrefabs = new[] { oak };
-                generator.rockPrefabs = new[] { rock };
-                generator.bushPrefabs = new[] { bush };
-                EditorUtility.SetDirty(generator);
-                Selection.activeGameObject = generator.gameObject;
+                Debug.Log("[CityMapGen] Preset saved! Open a scene with CityMapGenerator to use it.");
+                return;
             }
 
-            Debug.Log($"[LowPolyMapGen] Saved 13 grapple-ready prefabs to '{PrefabFolder}' and assigned them to MapGenerator.");
+            BindSavedFloorPresets(city);
+            EditorUtility.SetDirty(city);
+            Debug.Log($"[CityMapGen] Loaded Floor Presets -> Wide (3x3): {city.modularKit.wideFloorPresets.Length}, Narrow (2x3): {city.modularKit.narrowFloorPresets.Length}");
+        }
+
+        private static void CreateFloorPresetTemplate(FloorSizeType sizeType)
+        {
+            int cellsX = sizeType == FloorSizeType.Wide_3x3 ? 3 : 2;
+            int cellsZ = 3;
+            float width = cellsX * CityBuildingBuilder.ModuleWidth;
+            float depth = cellsZ * CityBuildingBuilder.ModuleWidth;
+            float halfW = width * 0.5f;
+            float halfD = depth * 0.5f;
+            float h = CityBuildingBuilder.StoryHeight;
+
+            // Place off to the side if a city exists in the scene so it never overlaps the city
+            Vector3 spawnPos = Object.FindAnyObjectByType<CityMapGenerator>() != null
+                ? new Vector3(0f, 0f, 130f)
+                : Vector3.zero;
+
+            string rootName = sizeType == FloorSizeType.Wide_3x3 ? "TEMPLATE_Wide_3x3" : "TEMPLATE_Narrow_2x3";
+            GameObject existing = GameObject.Find(rootName);
+            if (existing != null) Undo.DestroyObjectImmediate(existing);
+
+            GameObject root = new GameObject(rootName);
+            Undo.RegisterCreatedObjectUndo(root, "Create Floor Preset Template");
+            root.transform.position = spawnPos;
+
+            // 1. Visual authoring guide (NEVER saved into the preset prefab!)
+            Transform guide = new GameObject("__GUIDE_DO_NOT_EDIT__").transform;
+            guide.SetParent(root.transform, false);
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Material matFloor = MakeGuideMat(shader, new Color(0.64f, 0.48f, 0.32f));
+            Material matWall = MakeGuideMat(shader, new Color(0.82f, 0.84f, 0.88f));
+            Material matStairNoGo = MakeGuideMat(shader, new Color(0.88f, 0.22f, 0.20f));
+            Material matDoorZone = MakeGuideMat(shader, new Color(0.22f, 0.78f, 0.32f));
+
+            // Floor top sits cleanly at local y = 0.0
+            MakeGuideBox(guide, "GuideFloor", new Vector3(0f, -0.06f, 0f), new Vector3(width, 0.12f, depth), matFloor);
+
+            // Back (North +Z) and Left (West -X) full-height reference walls; Front (-Z) & Right (+X) low cutaway walls so you can see inside easily!
+            float t = 0.22f;
+            MakeGuideBox(guide, "GuideWall_West_Full", new Vector3(-halfW, h * 0.5f, 0f), new Vector3(t, h, depth), matWall);
+            MakeGuideBox(guide, "GuideWall_East_Low", new Vector3(halfW, 0.55f, 0f), new Vector3(t, 1.1f, depth), matWall);
+            MakeGuideBox(guide, "GuideWall_North_Low", new Vector3(0f, 0.55f, halfD), new Vector3(width, 1.1f, t), matWall);
+            MakeGuideBox(guide, "GuideWall_South_Low", new Vector3(0f, 0.55f, -halfD), new Vector3(width, 1.1f, t), matWall);
+
+            // Ceiling height reference frame (y = 3.2m)
+            MakeGuideBox(guide, "GuideCeilingRim_N", new Vector3(0f, h, halfD), new Vector3(width, 0.10f, 0.10f), matWall);
+            MakeGuideBox(guide, "GuideCeilingRim_S", new Vector3(0f, h, -halfD), new Vector3(width, 0.10f, 0.10f), matWall);
+            MakeGuideBox(guide, "GuideCeilingRim_E", new Vector3(halfW, h, 0f), new Vector3(0.10f, 0.10f, depth), matWall);
+
+            // RED NO-GO ZONE: Exact West stairwell & landing strip (x in [-halfW+0.14 .. -halfW+2.34])
+            const float stairW = 2.2f;
+            float stairCenterX = -halfW + 0.14f + stairW * 0.5f;
+            MakeGuideBox(guide, "RED_STAIRWELL_NO_FURNITURE_STRIP", new Vector3(stairCenterX, 0.03f, 0f), new Vector3(stairW, 0.06f, depth - 0.28f), matStairNoGo);
+            MakeGuideBox(guide, "RED_STAIR_HOLE_VOLUME", new Vector3(stairCenterX, h * 0.5f, 0f), new Vector3(stairW - 0.15f, h - 0.2f, 5.2f), matStairNoGo);
+
+            // GREEN DOORWAY ZONES: Exact South (-Z) and North (+Z) ground-floor door clearances (cell 1: x=0 on Wide, x=+2 on Narrow)
+            float doorX = -halfW + CityBuildingBuilder.ModuleWidth * 1.5f;
+            MakeGuideBox(guide, "GREEN_FRONT_DOOR_KEEP_CLEAR", new Vector3(doorX, 0.03f, -halfD + 1.0f), new Vector3(2.1f, 0.06f, 1.8f), matDoorZone);
+            MakeGuideBox(guide, "GREEN_BACK_DOOR_KEEP_CLEAR", new Vector3(doorX, 0.03f, halfD - 1.0f), new Vector3(2.1f, 0.06f, 1.8f), matDoorZone);
+
+            // 2. InteriorContent (THIS is where you place DOLLHOUSE furniture & what gets saved as the Prefab!)
+            GameObject content = new GameObject("InteriorContent");
+            content.transform.SetParent(root.transform, false);
+            content.transform.localPosition = Vector3.zero;
+            FloorInteriorPreset meta = content.AddComponent<FloorInteriorPreset>();
+            meta.floorSize = sizeType;
+            meta.allowedFloors = FloorLevelRule.AnyFloor;
+            meta.weight = 1;
+
+            // Default movable LootAnchor (shows as a gold wireframe chest in Scene View)
+            GameObject lootAnchor = new GameObject(LowPolyModels.LootAnchorName);
+            lootAnchor.transform.SetParent(content.transform, false);
+            lootAnchor.transform.localPosition = new Vector3(halfW - 1.5f, 0f, 0f);
+
+            Selection.activeGameObject = content;
+            if (SceneView.lastActiveSceneView != null)
+                SceneView.lastActiveSceneView.FrameSelected();
+
+            Debug.Log($"[CityMapGen] Created {rootName}! Drag DOLLHOUSE prefabs into 'InteriorContent' (avoid RED stairwell & GREEN doors), then run 'Tools > City Map > Floor Presets > 3. Save Selected Template As Preset'.");
+        }
+
+        private static Material MakeGuideMat(Shader shader, Color color)
+        {
+            Material m = new Material(shader) { color = color };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.05f);
+            return m;
+        }
+
+        private static void MakeGuideBox(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat)
+        {
+            GameObject c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            c.name = name;
+            c.transform.SetParent(parent, false);
+            c.transform.localPosition = pos;
+            c.transform.localScale = scale;
+            c.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+
+        private static void BindSavedFloorPresets(CityMapGenerator city)
+        {
+            if (city.modularKit == null) city.modularKit = new ModularBuildingKit();
+            city.modularKit.wideFloorPresets = LoadAllPrefabsInFolder($"{FloorPresetsRoot}/Wide");
+            city.modularKit.narrowFloorPresets = LoadAllPrefabsInFolder($"{FloorPresetsRoot}/Narrow");
+        }
+
+        private static GameObject[] LoadAllPrefabsInFolder(string folder)
+        {
+            List<GameObject> list = new List<GameObject>();
+            if (!AssetDatabase.IsValidFolder(folder)) return list.ToArray();
+
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { folder }))
+            {
+                GameObject p = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (p != null) list.Add(p);
+            }
+            return list.ToArray();
         }
 
         private static bool IsProtectedTeammateScene(Scene scene)
@@ -190,40 +352,142 @@ namespace LowPolyMapGen.Editor
             return name == "Burak" || name == "Riza" || name == "Main_Scene";
         }
 
-        private static void AssignChestsAndZombiesInternal(MapGenerator generator)
+        private static void EnsureLootChestAndZombies(out GameObject chestPrefab, out GameObject[] zombiesOut)
         {
             EnsureFolder("Assets", "Prefabs");
             EnsureFolder("Assets/Prefabs", "MapGen");
             EnsureFolder(PrefabFolder, "Assets");
 
-            // 1. Build or update Low-Poly LootChest prefab populated with Assets/Items/*
-            Dictionary<Mesh, Mesh> savedMeshes = new Dictionary<Mesh, Mesh>();
             Dictionary<Material, Material> savedMaterials = new Dictionary<Material, Material>();
             GameObject tempChest = LowPolyModels.CreateLootChest(Vector3.zero, Quaternion.identity, null);
             PopulateChestLootTable(tempChest.GetComponent<LootChest>());
-            GameObject chestPrefab = SaveAsPrefab("LootChest", tempChest, savedMeshes, savedMaterials, -1);
+            chestPrefab = SaveAsPrefab("LootChest", tempChest, savedMaterials);
 
-            // 2. Discover existing Zombie prefabs from Assets/Prefabs/Zombie
             List<GameObject> zombies = new List<GameObject>();
-            string[] zombieGuids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Zombie" });
-            foreach (string guid in zombieGuids)
+            if (AssetDatabase.IsValidFolder("Assets/Prefabs/Zombie"))
             {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (prefab != null) zombies.Add(prefab);
+                string[] zombieGuids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Zombie" });
+                foreach (string guid in zombieGuids)
+                {
+                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (prefab != null) zombies.Add(prefab);
+                }
             }
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            zombiesOut = zombies.ToArray();
+        }
 
-            Undo.RecordObject(generator, "Assign Chest and Zombie Prefabs");
-            generator.lootChestPrefab = chestPrefab;
-            generator.maxLootChests = Mathf.Max(generator.maxLootChests, 10);
-            generator.zombiePrefabs = zombies.ToArray();
-            generator.zombieCount = Mathf.Max(generator.zombieCount, 15);
-            EditorUtility.SetDirty(generator);
+        private static CityMapGenerator FindOrCreateCityGenerator()
+        {
+            CityMapGenerator city = Object.FindAnyObjectByType<CityMapGenerator>(FindObjectsInactive.Include);
+            if (city == null)
+            {
+                GameObject obj = new GameObject("CityMapGenerator");
+                Undo.RegisterCreatedObjectUndo(obj, "Create CityMapGenerator");
+                city = obj.AddComponent<CityMapGenerator>();
+            }
+            return city;
+        }
 
-            Debug.Log($"[LowPolyMapGen] Assigned LootChest prefab and {zombies.Count} Zombie prefab(s) to MapGenerator.");
+        private static void AutoBindCityAssets(CityMapGenerator city)
+        {
+            if (city.modularKit == null) city.modularKit = new ModularBuildingKit();
+
+            // 0. Bind any custom saved Wide (3x3) and Narrow (2x3) Floor Presets first!
+            BindSavedFloorPresets(city);
+
+            // 1. Bind curated DOLLHOUSE (LowPolyInteriorsFree) fallback furniture slots
+            city.modularKit.sofas = FindPrefabsMatching($"{DollhouseRoot}/04_Seating", "Sofa");
+            city.modularKit.armchairs = FindPrefabsMatching($"{DollhouseRoot}/04_Seating", "Armchair");
+            city.modularKit.chairs = FindPrefabsMatching($"{DollhouseRoot}/04_Seating", "Chair");
+            city.modularKit.coffeeTables = FindPrefabsMatching($"{DollhouseRoot}/05_Tables", "Coffee");
+            city.modularKit.diningTables = FindPrefabsMatching($"{DollhouseRoot}/05_Tables", "Dining");
+            city.modularKit.tvUnits = FindPrefabsMatching($"{DollhouseRoot}/06_Storage", "TVUnit");
+            city.modularKit.bookcases = FindPrefabsMatching($"{DollhouseRoot}/06_Storage", "Bookcase");
+            city.modularKit.wardrobes = FindPrefabsMatching($"{DollhouseRoot}/06_Storage", "Wardrobe");
+            city.modularKit.drawers = FindPrefabsMatching($"{DollhouseRoot}/06_Storage", "Drawers", "Sideboard", "Cabinet");
+            city.modularKit.beds = FindPrefabsMatching($"{DollhouseRoot}/07_Bedroom", "Double", "Bunk");
+            city.modularKit.nightstands = FindPrefabsMatching($"{DollhouseRoot}/07_Bedroom", "Nightstand");
+            city.modularKit.officeDesks = FindPrefabsMatching($"{DollhouseRoot}/19_Office", "Desk");
+            city.modularKit.officeChairs = FindPrefabsMatching($"{DollhouseRoot}/19_Office", "ChairTask");
+            city.modularKit.fileCabinets = FindPrefabsMatching($"{DollhouseRoot}/19_Office", "FileCabinet");
+            city.modularKit.monitors = FindPrefabsMatching($"{DollhouseRoot}/17_Electronics", "Monitor");
+            city.modularKit.kitchenCounters = FindPrefabsMatching($"{DollhouseRoot}/08_Kitchen", "Base", "SinkBase", "Island");
+            city.modularKit.fridges = FindPrefabsMatching($"{DollhouseRoot}/09_Appliances", "Fridge");
+            city.modularKit.ovens = FindPrefabsMatching($"{DollhouseRoot}/09_Appliances", "Oven");
+            city.modularKit.shelves = FindPrefabsMatching($"{DollhouseRoot}/06_Storage", "Shelving", "Cabinet");
+            city.modularKit.storageBoxes = FindPrefabsMatching($"{DollhouseRoot}/06_Storage", "Box");
+            city.modularKit.tallPlants = FindPrefabsMatching($"{DollhouseRoot}/15_Plants", "FiddleLeaf", "Monstera", "RubberPlant", "SnakePlant");
+
+            // 2. Bind CityBuilder (dglopez 65 models) vehicles, trees, parks, and optional landmarks
+            List<GameObject> skyscrapers = new List<GameObject>();
+            List<GameObject> monuments = new List<GameObject>();
+            List<GameObject> parks = new List<GameObject>();
+
+            if (AssetDatabase.IsValidFolder($"{CityBuilderRoot}/Buildings"))
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { $"{CityBuilderRoot}/Buildings" }))
+                {
+                    GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (model == null) continue;
+                    string n = model.name;
+
+                    if (n.StartsWith("Monument_")) monuments.Add(model);
+                    else if (n.StartsWith("Park_") || n.StartsWith("Transit_")) parks.Add(model);
+                    else if (!n.StartsWith("Solar_") && !n.StartsWith("Wind_")) skyscrapers.Add(model);
+                }
+            }
+            city.skyscraperPrefabs = skyscrapers.ToArray();
+            city.monumentPrefabs = monuments.ToArray();
+            city.parkPrefabs = parks.ToArray();
+
+            List<GameObject> trees = new List<GameObject>();
+            if (AssetDatabase.IsValidFolder($"{CityBuilderRoot}/Terrain"))
+            {
+                foreach (string guid in AssetDatabase.FindAssets("Tree t:Model", new[] { $"{CityBuilderRoot}/Terrain" }))
+                {
+                    GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (model != null) trees.Add(model);
+                }
+            }
+            city.treePrefabs = trees.ToArray();
+
+            List<GameObject> vehicles = new List<GameObject>();
+            if (AssetDatabase.IsValidFolder($"{CityBuilderRoot}/Vehicles"))
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { $"{CityBuilderRoot}/Vehicles" }))
+                {
+                    GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (model != null) vehicles.Add(model);
+                }
+            }
+            city.vehiclePrefabs = vehicles.ToArray();
+
+            Debug.Log($"[CityMapGen] Bound DOLLHOUSE rooms (Sofas:{city.modularKit.sofas.Length}, Beds:{city.modularKit.beds.Length}, Desks:{city.modularKit.officeDesks.Length}, Plants:{city.modularKit.tallPlants.Length}) + CityBuilder (Vehicles:{vehicles.Count}, Skyscrapers:{skyscrapers.Count}, Trees:{trees.Count})");
+        }
+
+        private static GameObject[] FindPrefabsMatching(string folder, params string[] keywords)
+        {
+            List<GameObject> results = new List<GameObject>();
+            if (!AssetDatabase.IsValidFolder(folder)) return results.ToArray();
+
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { folder }))
+            {
+                GameObject p = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (p == null) continue;
+
+                foreach (string kw in keywords)
+                {
+                    if (p.name.IndexOf(kw, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        results.Add(p);
+                        break;
+                    }
+                }
+            }
+            return results.ToArray();
         }
 
         private static void PopulateChestLootTable(LootChest chest)
@@ -240,8 +504,7 @@ namespace LowPolyMapGen.Editor
             table.ClearArray();
             for (int i = 0; i < itemGuids.Length; i++)
             {
-                string path = AssetDatabase.GUIDToAssetPath(itemGuids[i]);
-                ItemDefinition def = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+                ItemDefinition def = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(itemGuids[i]));
                 if (def == null) continue;
 
                 int idx = table.arraySize;
@@ -255,7 +518,6 @@ namespace LowPolyMapGen.Editor
 
         private static GameObject EnsurePlaytestPlayer(Scene targetScene)
         {
-            // Check if targetScene already has a Player equipped with GrapplingHook
             foreach (GameObject root in targetScene.GetRootGameObjects())
             {
                 if (root.CompareTag("Player") && root.GetComponentInChildren<GrapplingHook>(true) != null)
@@ -267,11 +529,10 @@ namespace LowPolyMapGen.Editor
 
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BurakScenePath) == null)
             {
-                Debug.LogWarning($"[LowPolyMapGen] Could not find '{BurakScenePath}' to copy Player with GrapplingHook.");
+                Debug.LogWarning($"[CityMapGen] Could not find '{BurakScenePath}' to copy Player with GrapplingHook.");
                 return null;
             }
 
-            // Open Burak.unity additively, move copies of Player/Canvas/EventSystem into targetScene, then close Burak.unity WITHOUT saving
             Scene burakScene = EditorSceneManager.OpenScene(BurakScenePath, OpenSceneMode.Additive);
             GameObject importedPlayer = null;
             bool targetHasCanvas = HasRootComponent<Canvas>(targetScene);
@@ -279,7 +540,6 @@ namespace LowPolyMapGen.Editor
 
             try
             {
-                // Disable any older Player in targetScene (without GrapplingHook) so there are not two Players
                 foreach (GameObject root in targetScene.GetRootGameObjects())
                 {
                     if (root.CompareTag("Player"))
@@ -309,7 +569,6 @@ namespace LowPolyMapGen.Editor
             }
             finally
             {
-                // Always close Burak.unity without saving so it stays 100% untouched on disk
                 EditorSceneManager.CloseScene(burakScene, true);
             }
 
@@ -330,7 +589,6 @@ namespace LowPolyMapGen.Editor
             if (player.GetComponent<PlayerChestInteraction>() == null)
                 player.AddComponent<PlayerChestInteraction>();
 
-            // Tune GrapplingHook on this scene's Player instance to 38m (comfortable for our natural map without editing GrapplingHook.cs)
             GrapplingHook hook = player.GetComponentInChildren<GrapplingHook>(true);
             if (hook != null)
             {
@@ -347,7 +605,6 @@ namespace LowPolyMapGen.Editor
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // Ensure Player's camera far clip plane is wide enough for the 350m island
             Camera playerCam = player.GetComponentInChildren<Camera>(true);
             if (playerCam != null && playerCam.farClipPlane < 1000f)
                 playerCam.farClipPlane = 1000f;
@@ -359,7 +616,6 @@ namespace LowPolyMapGen.Editor
             {
                 if (player != null && root == player) continue;
 
-                // Disable old flat test ground or standalone Main Camera (since Player has its own FPS camera)
                 if (root.name == "Ground" || root.name == "Chest" || root.name == "Chest (1)")
                     root.SetActive(false);
 
@@ -382,48 +638,11 @@ namespace LowPolyMapGen.Editor
             return false;
         }
 
-        private static MapGenerator FindOrCreateGenerator()
-        {
-            MapGenerator generator = Object.FindAnyObjectByType<MapGenerator>();
-            if (generator == null)
-            {
-                GameObject obj = new GameObject("MapGenerator");
-                Undo.RegisterCreatedObjectUndo(obj, "Create MapGenerator");
-                generator = obj.AddComponent<MapGenerator>();
-            }
-            return generator;
-        }
-
         private static GameObject SaveAsPrefab(
             string name,
             GameObject tempObj,
-            Dictionary<Mesh, Mesh> meshCache,
-            Dictionary<Material, Material> matCache,
-            int layer)
+            Dictionary<Material, Material> matCache)
         {
-            if (layer >= 0)
-                LowPolyModels.ApplyLayerRecursive(tempObj, layer);
-
-            foreach (MeshFilter mf in tempObj.GetComponentsInChildren<MeshFilter>(true))
-            {
-                Mesh m = mf.sharedMesh;
-                if (m == null || !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(m))) continue;
-
-                Mesh assetMesh = GetOrCreateSavedMesh(m, meshCache);
-                mf.sharedMesh = assetMesh;
-
-                MeshCollider mc = mf.GetComponent<MeshCollider>();
-                if (mc != null && mc.sharedMesh == m)
-                    mc.sharedMesh = assetMesh;
-            }
-
-            foreach (MeshCollider mc in tempObj.GetComponentsInChildren<MeshCollider>(true))
-            {
-                Mesh m = mc.sharedMesh;
-                if (m == null || !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(m))) continue;
-                mc.sharedMesh = GetOrCreateSavedMesh(m, meshCache);
-            }
-
             foreach (MeshRenderer mr in tempObj.GetComponentsInChildren<MeshRenderer>(true))
             {
                 Material mat = mr.sharedMaterial;
@@ -449,22 +668,6 @@ namespace LowPolyMapGen.Editor
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(tempObj, prefabPath);
             Object.DestroyImmediate(tempObj);
             return prefab;
-        }
-
-        private static Mesh GetOrCreateSavedMesh(Mesh m, Dictionary<Mesh, Mesh> meshCache)
-        {
-            if (!meshCache.TryGetValue(m, out Mesh assetMesh))
-            {
-                string meshPath = $"{AssetFolder}/Mesh_{m.name}.asset";
-                assetMesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
-                if (assetMesh == null)
-                {
-                    assetMesh = Object.Instantiate(m);
-                    AssetDatabase.CreateAsset(assetMesh, meshPath);
-                }
-                meshCache[m] = assetMesh;
-            }
-            return assetMesh;
         }
 
         private static void EnsureFolder(string parent, string child)
