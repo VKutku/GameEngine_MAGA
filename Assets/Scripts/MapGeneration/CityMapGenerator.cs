@@ -56,7 +56,12 @@ namespace LowPolyMapGen
 
         [Header("Loot Chests & Zombies")]
         public GameObject lootChestPrefab;
+        public GameObject militaryChestPrefab;
+        public GameObject medicalChestPrefab;
+        [Range(0f, 100f)] public float militaryChestChance = 20f;
+        [Range(0f, 100f)] public float medicalChestChance = 20f;
         [Range(0, 30)] public int maxLootChests = 14;
+        public float chestYawOffset = 180f;
         public GameObject[] zombiePrefabs;
         [Range(0, 60)] public int zombieCount = 22;
         public float minZombieDistanceFromPlayer = 22f;
@@ -869,7 +874,8 @@ namespace LowPolyMapGen
         private void SpawnLootChests(int s)
         {
             _chestCount = 0;
-            if (lootChestPrefab == null || maxLootChests <= 0 || _lootAnchors.Count == 0) return;
+            bool hasAnyChest = lootChestPrefab != null || militaryChestPrefab != null || medicalChestPrefab != null;
+            if (!hasAnyChest || maxLootChests <= 0 || _lootAnchors.Count == 0) return;
 
             System.Random rng = new System.Random(s);
             List<Transform> shuffled = new List<Transform>(_lootAnchors);
@@ -886,7 +892,10 @@ namespace LowPolyMapGen
             for (int i = 0; i < toSpawn; i++)
             {
                 Transform anchor = shuffled[i];
-                Instantiate(lootChestPrefab, anchor.position, anchor.rotation, root);
+                GameObject chestPrefab = PickChestPrefab(i, rng);
+                if (chestPrefab == null) continue;
+
+                Instantiate(chestPrefab, anchor.position, anchor.rotation * Quaternion.Euler(0f, chestYawOffset, 0f), root);
                 _chestCount++;
             }
 
@@ -896,6 +905,28 @@ namespace LowPolyMapGen
                 if (chestInteraction != null)
                     chestInteraction.RefreshChests();
             }
+        }
+
+        private GameObject PickChestPrefab(int index, System.Random rng)
+        {
+            if (index == 0 && militaryChestPrefab != null)
+                return militaryChestPrefab;
+
+            if (index == 1 && medicalChestPrefab != null)
+                return medicalChestPrefab;
+
+            double roll = rng.NextDouble() * 100.0;
+
+            if (roll < militaryChestChance && militaryChestPrefab != null)
+                return militaryChestPrefab;
+
+            if (roll < militaryChestChance + medicalChestChance && medicalChestPrefab != null)
+                return medicalChestPrefab;
+
+            if (lootChestPrefab != null)
+                return lootChestPrefab;
+
+            return militaryChestPrefab != null ? militaryChestPrefab : medicalChestPrefab;
         }
 
         private void SpawnZombies(int s)
