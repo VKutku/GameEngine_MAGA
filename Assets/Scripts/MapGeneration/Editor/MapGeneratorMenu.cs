@@ -228,17 +228,57 @@ namespace LowPolyMapGen.Editor
             Debug.Log($"[CityMapGen] Loaded Floor Presets -> Wide (3x3): {city.modularKit.wideFloorPresets.Length}, Narrow (2x3): {city.modularKit.narrowFloorPresets.Length}");
         }
 
+        [MenuItem("Tools/City Map/Floor Presets/5. Open Selected Prefab In Template (With Window Guides)", false, 44)]
+        public static void OpenSelectedPresetInTemplate()
+        {
+            GameObject prefab = Selection.activeObject as GameObject;
+            if (prefab == null || !PrefabUtility.IsPartOfPrefabAsset(prefab))
+            {
+                EditorUtility.DisplayDialog(
+                    "Select a Preset Prefab",
+                    "Önce Project penceresinden düzenlemek istediğin FloorPreset prefabına tıkla, sonra bu menüyü çalıştır.",
+                    "Tamam");
+                return;
+            }
+
+            FloorInteriorPreset meta = prefab.GetComponent<FloorInteriorPreset>();
+            FloorSizeType sizeType = meta != null ? meta.floorSize :
+                (AssetDatabase.GetAssetPath(prefab).Contains("/Wide/") ? FloorSizeType.Wide_3x3 : FloorSizeType.Narrow_2x3);
+
+            GameObject root = CreateFloorPresetTemplateInternal(sizeType, createDefaultContent: false);
+            GameObject content = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+            PrefabUtility.UnpackPrefabInstance(content, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+            content.name = "InteriorContent";
+            content.transform.localPosition = Vector3.zero;
+            content.transform.localRotation = Quaternion.identity;
+            content.transform.localScale = Vector3.one;
+
+            if (content.GetComponent<FloorInteriorPreset>() == null)
+                content.AddComponent<FloorInteriorPreset>().floorSize = sizeType;
+
+            Selection.activeGameObject = content;
+            if (SceneView.lastActiveSceneView != null)
+                SceneView.lastActiveSceneView.FrameSelected();
+
+            Debug.Log($"[CityMapGen] Opened '{prefab.name}' inside {root.name} with exact window/door/stairwell guides! Edit and run '3. Save Selected Template As Preset' to overwrite.");
+        }
+
         private static void CreateFloorPresetTemplate(FloorSizeType sizeType)
+        {
+            CreateFloorPresetTemplateInternal(sizeType, createDefaultContent: true);
+        }
+
+        private static GameObject CreateFloorPresetTemplateInternal(FloorSizeType sizeType, bool createDefaultContent)
         {
             int cellsX = sizeType == FloorSizeType.Wide_3x3 ? 3 : 2;
             int cellsZ = 3;
-            float width = cellsX * CityBuildingBuilder.ModuleWidth;
-            float depth = cellsZ * CityBuildingBuilder.ModuleWidth;
+            float mw = CityBuildingBuilder.ModuleWidth;
+            float width = cellsX * mw;
+            float depth = cellsZ * mw;
             float halfW = width * 0.5f;
             float halfD = depth * 0.5f;
             float h = CityBuildingBuilder.StoryHeight;
 
-            // Place off to the side if a city exists in the scene so it never overlaps the city
             Vector3 spawnPos = Object.FindAnyObjectByType<CityMapGenerator>() != null
                 ? new Vector3(0f, 0f, 130f)
                 : Vector3.zero;
@@ -251,30 +291,40 @@ namespace LowPolyMapGen.Editor
             Undo.RegisterCreatedObjectUndo(root, "Create Floor Preset Template");
             root.transform.position = spawnPos;
 
-            // 1. Visual authoring guide (NEVER saved into the preset prefab!)
+            // 1. Exact architectural authoring guide (NEVER saved into the preset prefab!)
             Transform guide = new GameObject("__GUIDE_DO_NOT_EDIT__").transform;
             guide.SetParent(root.transform, false);
 
             Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
             Material matFloor = MakeGuideMat(shader, new Color(0.64f, 0.48f, 0.32f));
-            Material matWall = MakeGuideMat(shader, new Color(0.82f, 0.84f, 0.88f));
+            Material matWall = MakeGuideMat(shader, new Color(0.84f, 0.85f, 0.88f));
+            Material matWindowBlue = MakeGuideMat(shader, new Color(0.18f, 0.66f, 0.96f));
             Material matStairNoGo = MakeGuideMat(shader, new Color(0.88f, 0.22f, 0.20f));
             Material matDoorZone = MakeGuideMat(shader, new Color(0.22f, 0.78f, 0.32f));
 
             // Floor top sits cleanly at local y = 0.0
             MakeGuideBox(guide, "GuideFloor", new Vector3(0f, -0.06f, 0f), new Vector3(width, 0.12f, depth), matFloor);
 
-            // Back (North +Z) and Left (West -X) full-height reference walls; Front (-Z) & Right (+X) low cutaway walls so you can see inside easily!
-            float t = 0.22f;
-            MakeGuideBox(guide, "GuideWall_West_Full", new Vector3(-halfW, h * 0.5f, 0f), new Vector3(t, h, depth), matWall);
-            MakeGuideBox(guide, "GuideWall_East_Low", new Vector3(halfW, 0.55f, 0f), new Vector3(t, 1.1f, depth), matWall);
-            MakeGuideBox(guide, "GuideWall_North_Low", new Vector3(0f, 0.55f, halfD), new Vector3(width, 1.1f, t), matWall);
-            MakeGuideBox(guide, "GuideWall_South_Low", new Vector3(0f, 0.55f, -halfD), new Vector3(width, 1.1f, t), matWall);
+            // Exact perimeter walls with REAL 2.15m x 1.45m window cutouts (BLUE frames) & REAL 1.95m x 2.35m doorway cutouts (GREEN frames)!
+            // South (-Z, front) & North (+Z, back): cell 1 = doorway (or window on upper floors), other cells = windows
+            for (int i = 0; i < cellsX; i++)
+            {
+                float wx = -halfW + mw * 0.5f + i * mw;
+                bool isDoorBay = (i == 1);
+                MakeGuideWallBay(guide, $"GuideWall_South_{i}", new Vector3(wx, 0f, -halfD), 180f, mw, h, isDoorBay, !isDoorBay, matWall, matWindowBlue, matDoorZone);
+                MakeGuideWallBay(guide, $"GuideWall_North_{i}", new Vector3(wx, 0f, halfD), 0f, mw, h, isDoorBay, !isDoorBay, matWall, matWindowBlue, matDoorZone);
+            }
 
-            // Ceiling height reference frame (y = 3.2m)
-            MakeGuideBox(guide, "GuideCeilingRim_N", new Vector3(0f, h, halfD), new Vector3(width, 0.10f, 0.10f), matWall);
-            MakeGuideBox(guide, "GuideCeilingRim_S", new Vector3(0f, h, -halfD), new Vector3(width, 0.10f, 0.10f), matWall);
-            MakeGuideBox(guide, "GuideCeilingRim_E", new Vector3(halfW, h, 0f), new Vector3(0.10f, 0.10f, depth), matWall);
+            // East (+X, right): j=0 & j=2 = windows (BLUE), j=1 (center) = solid wall (best for TV/wardrobe/bookcase!)
+            for (int j = 0; j < cellsZ; j++)
+            {
+                float wz = -halfD + mw * 0.5f + j * mw;
+                bool hasWindow = (j != 1);
+                MakeGuideWallBay(guide, $"GuideWall_East_{j}", new Vector3(halfW, 0f, wz), 270f, mw, h, false, hasWindow, matWall, matWindowBlue, matDoorZone);
+            }
+
+            // West (-X, left behind stairs): solid wall (no windows)
+            MakeGuideBox(guide, "GuideWall_West_Solid", new Vector3(-halfW, h * 0.5f, 0f), new Vector3(0.24f, h, depth), matWall);
 
             // RED NO-GO ZONE: Exact West stairwell & landing strip (x in [-halfW+0.14 .. -halfW+2.34])
             const float stairW = 2.2f;
@@ -282,30 +332,89 @@ namespace LowPolyMapGen.Editor
             MakeGuideBox(guide, "RED_STAIRWELL_NO_FURNITURE_STRIP", new Vector3(stairCenterX, 0.03f, 0f), new Vector3(stairW, 0.06f, depth - 0.28f), matStairNoGo);
             MakeGuideBox(guide, "RED_STAIR_HOLE_VOLUME", new Vector3(stairCenterX, h * 0.5f, 0f), new Vector3(stairW - 0.15f, h - 0.2f, 5.2f), matStairNoGo);
 
-            // GREEN DOORWAY ZONES: Exact South (-Z) and North (+Z) ground-floor door clearances (cell 1: x=0 on Wide, x=+2 on Narrow)
-            float doorX = -halfW + CityBuildingBuilder.ModuleWidth * 1.5f;
+            // GREEN DOORWAY FLOOR ZONES
+            float doorX = -halfW + mw * 1.5f;
             MakeGuideBox(guide, "GREEN_FRONT_DOOR_KEEP_CLEAR", new Vector3(doorX, 0.03f, -halfD + 1.0f), new Vector3(2.1f, 0.06f, 1.8f), matDoorZone);
             MakeGuideBox(guide, "GREEN_BACK_DOOR_KEEP_CLEAR", new Vector3(doorX, 0.03f, halfD - 1.0f), new Vector3(2.1f, 0.06f, 1.8f), matDoorZone);
 
-            // 2. InteriorContent (THIS is where you place DOLLHOUSE furniture & what gets saved as the Prefab!)
-            GameObject content = new GameObject("InteriorContent");
-            content.transform.SetParent(root.transform, false);
-            content.transform.localPosition = Vector3.zero;
-            FloorInteriorPreset meta = content.AddComponent<FloorInteriorPreset>();
-            meta.floorSize = sizeType;
-            meta.allowedFloors = FloorLevelRule.AnyFloor;
-            meta.weight = 1;
+            if (createDefaultContent)
+            {
+                GameObject content = new GameObject("InteriorContent");
+                content.transform.SetParent(root.transform, false);
+                content.transform.localPosition = Vector3.zero;
+                FloorInteriorPreset meta = content.AddComponent<FloorInteriorPreset>();
+                meta.floorSize = sizeType;
+                meta.allowedFloors = FloorLevelRule.AnyFloor;
+                meta.weight = 1;
 
-            // Default movable LootAnchor (shows as a gold wireframe chest in Scene View)
-            GameObject lootAnchor = new GameObject(LowPolyModels.LootAnchorName);
-            lootAnchor.transform.SetParent(content.transform, false);
-            lootAnchor.transform.localPosition = new Vector3(halfW - 1.5f, 0f, 0f);
+                GameObject lootAnchor = new GameObject(LowPolyModels.LootAnchorName);
+                lootAnchor.transform.SetParent(content.transform, false);
+                lootAnchor.transform.localPosition = new Vector3(halfW - 1.5f, 0f, 0f);
 
-            Selection.activeGameObject = content;
-            if (SceneView.lastActiveSceneView != null)
-                SceneView.lastActiveSceneView.FrameSelected();
+                Selection.activeGameObject = content;
+                if (SceneView.lastActiveSceneView != null)
+                    SceneView.lastActiveSceneView.FrameSelected();
 
-            Debug.Log($"[CityMapGen] Created {rootName}! Drag DOLLHOUSE prefabs into 'InteriorContent' (avoid RED stairwell & GREEN doors), then run 'Tools > City Map > Floor Presets > 3. Save Selected Template As Preset'.");
+                Debug.Log($"[CityMapGen] Created {rootName} with exact BLUE window cutouts, GREEN doorway cutouts, and RED stairwell zone!");
+            }
+
+            return root;
+        }
+
+        private static void MakeGuideWallBay(
+            Transform parent,
+            string name,
+            Vector3 localPos,
+            float rotY,
+            float mw,
+            float h,
+            bool isDoorway,
+            bool isWindow,
+            Material matWall,
+            Material matWindowBlue,
+            Material matDoorGreen)
+        {
+            Transform seg = new GameObject(name).transform;
+            seg.SetParent(parent, false);
+            seg.localPosition = localPos;
+            seg.localRotation = Quaternion.Euler(0f, rotY, 0f);
+
+            float t = 0.24f;
+            if (isDoorway)
+            {
+                float doorW = 1.95f;
+                float doorH = 2.35f;
+                float sideW = (mw - doorW) * 0.5f;
+                MakeGuideBox(seg, "SideL", new Vector3(-(doorW + sideW) * 0.5f, h * 0.5f, 0f), new Vector3(sideW, h, t), matWall);
+                MakeGuideBox(seg, "SideR", new Vector3((doorW + sideW) * 0.5f, h * 0.5f, 0f), new Vector3(sideW, h, t), matWall);
+                MakeGuideBox(seg, "Header", new Vector3(0f, doorH + (h - doorH) * 0.5f, 0f), new Vector3(doorW, h - doorH, t), matWall);
+                // Bright GREEN doorway frame (+ blue sill line at y=0.95m showing where the upper-floor window sits!)
+                MakeGuideBox(seg, "DoorTop", new Vector3(0f, doorH + 0.06f, 0f), new Vector3(doorW + 0.24f, 0.14f, t + 0.10f), matDoorGreen);
+                MakeGuideBox(seg, "DoorL", new Vector3(-doorW * 0.5f - 0.05f, doorH * 0.5f, 0f), new Vector3(0.12f, doorH, t + 0.10f), matDoorGreen);
+                MakeGuideBox(seg, "DoorR", new Vector3(doorW * 0.5f + 0.05f, doorH * 0.5f, 0f), new Vector3(0.12f, doorH, t + 0.10f), matDoorGreen);
+                MakeGuideBox(seg, "UpperFloorWindowSillHint", new Vector3(0f, 0.95f, 0f), new Vector3(doorW, 0.06f, t + 0.12f), matWindowBlue);
+            }
+            else if (isWindow)
+            {
+                float winW = 2.15f;
+                float sillH = 0.95f;
+                float winH = 1.45f;
+                float topH = h - sillH - winH;
+                float sideW = (mw - winW) * 0.5f;
+                MakeGuideBox(seg, "SideL", new Vector3(-(winW + sideW) * 0.5f, h * 0.5f, 0f), new Vector3(sideW, h, t), matWall);
+                MakeGuideBox(seg, "SideR", new Vector3((winW + sideW) * 0.5f, h * 0.5f, 0f), new Vector3(sideW, h, t), matWall);
+                MakeGuideBox(seg, "SillWall", new Vector3(0f, sillH * 0.5f, 0f), new Vector3(winW, sillH, t), matWall);
+                MakeGuideBox(seg, "Header", new Vector3(0f, sillH + winH + topH * 0.5f, 0f), new Vector3(winW, topH, t), matWall);
+                // Bright BLUE window frame so window openings stand out immediately!
+                MakeGuideBox(seg, "WinBottom", new Vector3(0f, sillH, 0f), new Vector3(winW + 0.24f, 0.14f, t + 0.14f), matWindowBlue);
+                MakeGuideBox(seg, "WinTop", new Vector3(0f, sillH + winH, 0f), new Vector3(winW + 0.24f, 0.14f, t + 0.14f), matWindowBlue);
+                MakeGuideBox(seg, "WinL", new Vector3(-winW * 0.5f - 0.05f, sillH + winH * 0.5f, 0f), new Vector3(0.12f, winH, t + 0.14f), matWindowBlue);
+                MakeGuideBox(seg, "WinR", new Vector3(winW * 0.5f + 0.05f, sillH + winH * 0.5f, 0f), new Vector3(0.12f, winH, t + 0.14f), matWindowBlue);
+            }
+            else
+            {
+                MakeGuideBox(seg, "Solid", new Vector3(0f, h * 0.5f, 0f), new Vector3(mw, h, t), matWall);
+            }
         }
 
         private static Material MakeGuideMat(Shader shader, Color color)
