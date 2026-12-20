@@ -26,8 +26,8 @@ namespace LowPolyMapGen
         public int seed = 2026;
 
         [Header("Organic City Grid")]
-        [Range(9, 15)] public int gridWidth = 11;
-        [Range(9, 15)] public int gridDepth = 11;
+        [Range(9, 25)] public int gridWidth = 17;
+        [Range(9, 25)] public int gridDepth = 17;
         public float tileSize = 16f;
         [Tooltip("If OFF, 100% of buildings are enterable (1-4 stories with DOLLHOUSE interiors). Turn ON to also mix in closed exterior-only CityBuilder buildings at human scale.")]
         public bool includeExteriorOnlyBuildings = false;
@@ -47,7 +47,7 @@ namespace LowPolyMapGen
         public GameObject benchPrefab;
         public GameObject[] treePrefabs;
         public GameObject[] vehiclePrefabs;
-        [Range(0, 40)] public int parkedVehicleCount = 16;
+        [Range(0, 80)] public int parkedVehicleCount = 28;
 
         [Header("NavMesh & Gameplay Spawning")]
         public bool buildNavMeshOnGenerate = true;
@@ -60,10 +60,10 @@ namespace LowPolyMapGen
         public GameObject medicalChestPrefab;
         [Range(0f, 100f)] public float militaryChestChance = 20f;
         [Range(0f, 100f)] public float medicalChestChance = 20f;
-        [Range(0, 30)] public int maxLootChests = 14;
+        [Range(0, 120)] public int maxLootChests = 45;
         public float chestYawOffset = 180f;
         public GameObject[] zombiePrefabs;
-        [Range(0, 60)] public int zombieCount = 22;
+        [Range(0, 120)] public int zombieCount = 38;
         public float minZombieDistanceFromPlayer = 22f;
 
         [Header("Extraction Points")]
@@ -617,6 +617,7 @@ namespace LowPolyMapGen
             CreateBox(f, "Pedestal", new Vector3(0f, 1.10f, 0f), new Vector3(0.85f, 1.40f, 0.85f), _matSidewalk);
             CreateBox(f, "TopBowl", new Vector3(0f, 1.85f, 0f), new Vector3(1.85f, 0.30f, 1.85f), _matSidewalk);
             CreateBox(f, "TopWater", new Vector3(0f, 2.04f, 0f), new Vector3(1.45f, 0.14f, 1.45f), _matFountainWater);
+            MarkNavMeshNotWalkable(f.gameObject);
             ApplyGrappleLayer(f.gameObject);
         }
 
@@ -628,26 +629,21 @@ namespace LowPolyMapGen
             p.localRotation = Quaternion.Euler(0f, rotY, 0f);
 
             float w = 4.4f, d = 3.2f, h = 3.2f;
-            // 4 wooden posts
             CreateBox(p, "PostFL", new Vector3(-w * 0.45f, h * 0.5f, -d * 0.45f), new Vector3(0.24f, h, 0.24f), _matPergolaWood);
             CreateBox(p, "PostFR", new Vector3(w * 0.45f, h * 0.5f, -d * 0.45f), new Vector3(0.24f, h, 0.24f), _matPergolaWood);
             CreateBox(p, "PostBL", new Vector3(-w * 0.45f, h * 0.5f, d * 0.45f), new Vector3(0.24f, h, 0.24f), _matPergolaWood);
             CreateBox(p, "PostBR", new Vector3(w * 0.45f, h * 0.5f, d * 0.45f), new Vector3(0.24f, h, 0.24f), _matPergolaWood);
-            // Cross beams
-            CreateBox(p, "BeamF", new Vector3(0f, h, -d * 0.45f), new Vector3(w + 0.4f, 0.22f, 0.22f), _matPergolaWood);
-            CreateBox(p, "BeamB", new Vector3(0f, h, d * 0.45f), new Vector3(w + 0.4f, 0.22f, 0.22f), _matPergolaWood);
-            // Slatted pergola rafters on top
+            MarkNavMeshIgnore(CreateBox(p, "BeamF", new Vector3(0f, h, -d * 0.45f), new Vector3(w + 0.4f, 0.22f, 0.22f), _matPergolaWood));
+            MarkNavMeshIgnore(CreateBox(p, "BeamB", new Vector3(0f, h, d * 0.45f), new Vector3(w + 0.4f, 0.22f, 0.22f), _matPergolaWood));
             for (int i = -3; i <= 3; i++)
-                CreateBox(p, $"Rafter_{i}", new Vector3(i * 0.65f, h + 0.16f, 0f), new Vector3(0.16f, 0.16f, d + 0.6f), _matPergolaWood);
-            // Park bench underneath
-            CreateBox(p, "BenchSeat", new Vector3(0f, 0.52f, 0.3f), new Vector3(2.4f, 0.14f, 0.65f), _matPergolaWood);
-            CreateBox(p, "BenchBack", new Vector3(0f, 0.92f, 0.60f), new Vector3(2.4f, 0.55f, 0.12f), _matPergolaWood);
+                MarkNavMeshIgnore(CreateBox(p, $"Rafter_{i}", new Vector3(i * 0.65f, h + 0.16f, 0f), new Vector3(0.16f, 0.16f, d + 0.6f), _matPergolaWood));
+            MarkNavMeshNotWalkable(CreateBox(p, "BenchSeat", new Vector3(0f, 0.52f, 0.3f), new Vector3(2.4f, 0.14f, 0.65f), _matPergolaWood));
+            MarkNavMeshNotWalkable(CreateBox(p, "BenchBack", new Vector3(0f, 0.92f, 0.60f), new Vector3(2.4f, 0.55f, 0.12f), _matPergolaWood));
             ApplyGrappleLayer(p.gameObject);
         }
 
         private void BuildStylizedAutumnTree(Transform parent, Vector3 localPos, float scale, System.Random rng)
         {
-            // Big stylized Low-Poly autumn-orange / red / emerald broadleaf trees (tall ~9-13m grapple targets!)
             GameObject tree = LowPolyModels.CreateOakTree(parent.TransformPoint(localPos), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f), scale, parent);
             double r = rng.NextDouble();
             Material leafMat = r < 0.45 ? _matAutumnOrange : (r < 0.68 ? _matAutumnRed : (r < 0.84 ? _matAutumnGold : _matLeafGreen));
@@ -656,6 +652,8 @@ namespace LowPolyMapGen
                 if (mr.name.StartsWith("Crown")) mr.sharedMaterial = leafMat;
                 else if (mr.name == "Trunk") mr.sharedMaterial = _matTrunk;
             }
+            Transform crown = tree.transform.Find("GrappleCrown");
+            if (crown != null) MarkNavMeshIgnore(crown.gameObject);
             ApplyGrappleLayer(tree);
         }
 
@@ -669,6 +667,7 @@ namespace LowPolyMapGen
             CreateBox(lamp, "Pole", new Vector3(0f, 3.6f, 0f), new Vector3(0.24f, 7.2f, 0.24f), _matPoleDark);
             CreateBox(lamp, "Arm", new Vector3(0f, 7.05f, 0.95f), new Vector3(0.20f, 0.20f, 2.0f), _matPoleDark);
             CreateBox(lamp, "LampHead", new Vector3(0f, 6.92f, 1.85f), new Vector3(0.45f, 0.16f, 0.68f), _matLampGlow);
+            MarkNavMeshNotWalkable(lamp.gameObject);
             ApplyGrappleLayer(lamp.gameObject);
         }
 
@@ -706,6 +705,7 @@ namespace LowPolyMapGen
                 GameObject veh = SpawnAutoScaledModel(
                     prefab, vehiclesRoot, lane.pos + laneOffset, yaw,
                     targetFootprint: targetLen, minHeight: 0f, maxHeight: isLarge ? 3.6f : 2.2f, addMeshColliders: true);
+                MarkNavMeshNotWalkable(veh);
                 ApplyGrappleLayer(veh);
             }
         }
@@ -845,10 +845,28 @@ namespace LowPolyMapGen
             if (waterLayer >= 0) mask &= ~(1 << waterLayer);
             if (ignoreRaycastLayer >= 0) mask &= ~(1 << ignoreRaycastLayer);
 
+            _navMeshSurface.RemoveData();
             _navMeshSurface.collectObjects = CollectObjects.Children;
             _navMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             _navMeshSurface.layerMask = mask;
             _navMeshSurface.BuildNavMesh();
+        }
+
+        private static void MarkNavMeshNotWalkable(GameObject obj)
+        {
+            if (obj == null) return;
+            NavMeshModifier mod = obj.GetComponent<NavMeshModifier>();
+            if (mod == null) mod = obj.AddComponent<NavMeshModifier>();
+            mod.overrideArea = true;
+            mod.area = 1;
+        }
+
+        private static void MarkNavMeshIgnore(GameObject obj)
+        {
+            if (obj == null) return;
+            NavMeshModifier mod = obj.GetComponent<NavMeshModifier>();
+            if (mod == null) mod = obj.AddComponent<NavMeshModifier>();
+            mod.ignoreFromBuild = true;
         }
 
         public void TeleportPlayerToSpawn()
@@ -960,12 +978,16 @@ namespace LowPolyMapGen
 
                 if (Vector3.Distance(candidate, PlayerSpawnPosition) < minZombieDistanceFromPlayer) continue;
 
-                if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 4f, NavMesh.AllAreas))
+                if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
                 {
+                    if (Mathf.Abs(hit.position.y - candidate.y) > 1.2f) continue;
+                    if (!Physics.Raycast(hit.position + Vector3.up * 0.5f, Vector3.down, 1.5f)) continue;
                     if (Vector3.Distance(hit.position, PlayerSpawnPosition) < minZombieDistanceFromPlayer) continue;
                     GameObject prefab = PickRandom(zombiePrefabs, rng);
                     if (prefab == null) break;
-                    Instantiate(prefab, hit.position, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f), root);
+                    GameObject zObj = Instantiate(prefab, hit.position, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f), root);
+                    NavMeshAgent agent = zObj.GetComponent<NavMeshAgent>();
+                    if (agent != null) agent.Warp(hit.position);
                     _zombieSpawnedCount++;
                 }
             }
@@ -1164,8 +1186,13 @@ namespace LowPolyMapGen
 
         private void ClearPreviousCity()
         {
-            Transform existing = transform.Find("GeneratedCity");
-            if (existing != null) SafeDestroy(existing.gameObject);
+            Transform existing;
+            while ((existing = transform.Find("GeneratedCity")) != null)
+            {
+                existing.SetParent(null, false);
+                existing.gameObject.SetActive(false);
+                SafeDestroy(existing.gameObject);
+            }
             _cityRoot = new GameObject("GeneratedCity").transform;
             _cityRoot.SetParent(transform, false);
         }

@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: Apple
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   itemName: Apple
+  icon: {fileID: 21300000, guid: ecbb084507f41ca40b7cba10cbe50bfa, type: 3}
+  rarity: 0
+  category: 0
   maxStackSize: 3
+  value: 15
   dropAmounts:
   - amount: 1
     chance: 60
@@ -21,4 +25,4 @@ MonoBehaviour:
     chance: 30
   - amount: 3
     chance: 10
-  value: 200
+  linkedWeapon: {fileID: 0}

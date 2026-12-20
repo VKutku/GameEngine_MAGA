@@ -7,16 +7,15 @@ public class PlayerChestInteraction : MonoBehaviour
     [SerializeField, Min(0.1f)] private float interactionDistance = 3f;
     [SerializeField] private Key interactKey = Key.E;
 
-    private PlayerInventory inventory;
+    private PlayerInventoryUI inventoryUI;
     private LootChest[] chests;
     private LootChest nearbyChest;
-    private LootChest openChest;
-    private int selectedIndex;
-    private string message = "";
 
     private void Awake()
     {
-        inventory = GetComponent<PlayerInventory>();
+        inventoryUI = GetComponent<PlayerInventoryUI>();
+        if (inventoryUI == null)
+            inventoryUI = gameObject.AddComponent<PlayerInventoryUI>();
     }
 
     private void Start()
@@ -26,61 +25,52 @@ public class PlayerChestInteraction : MonoBehaviour
 
     public void RefreshChests()
     {
-        CloseChest();
-        chests = FindObjectsByType<LootChest>();
+        if (inventoryUI != null && inventoryUI.OpenChestRef != null)
+            inventoryUI.CloseAll();
+
+        chests = FindObjectsByType<LootChest>(FindObjectsSortMode.None);
     }
 
     private void Update()
     {
         nearbyChest = FindNearestChest();
 
-        if (openChest != null && openChest != nearbyChest)
-            CloseChest();
+        if (inventoryUI == null)
+            return;
+
+        if (inventoryUI.OpenChestRef != null && inventoryUI.OpenChestRef != nearbyChest)
+            inventoryUI.CloseAll();
+
+        inventoryUI.SetChestPrompt(nearbyChest, interactKey);
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || nearbyChest == null)
+        if (keyboard == null)
             return;
-
-        if (openChest == null)
-        {
-            if (keyboard[interactKey].wasPressedThisFrame)
-            {
-                nearbyChest.Open();
-                openChest = nearbyChest;
-                selectedIndex = 0;
-                message = "";
-            }
-
-            return;
-        }
-
-        if (keyboard.escapeKey.wasPressedThisFrame)
-        {
-            CloseChest();
-            return;
-        }
-
-        int count = openChest.Contents.Count;
-        if (count == 0)
-            return;
-
-        if (keyboard.upArrowKey.wasPressedThisFrame)
-            selectedIndex = (selectedIndex + count - 1) % count;
-
-        if (keyboard.downArrowKey.wasPressedThisFrame)
-            selectedIndex = (selectedIndex + 1) % count;
 
         if (keyboard[interactKey].wasPressedThisFrame)
-            TakeSelectedItem();
+        {
+            if (inventoryUI.OpenChestRef != null)
+            {
+                inventoryUI.CloseAll();
+            }
+            else if (!inventoryUI.IsOpen && nearbyChest != null)
+            {
+                inventoryUI.OpenChest(nearbyChest);
+            }
+        }
     }
 
     private LootChest FindNearestChest()
     {
+        if (chests == null || chests.Length == 0)
+            return null;
+
         LootChest nearest = null;
         float bestDistance = interactionDistance * interactionDistance;
 
-        foreach (LootChest chest in chests)
+        for (int i = 0; i < chests.Length; i++)
         {
+            LootChest chest = chests[i];
             if (chest == null || !chest.isActiveAndEnabled)
                 continue;
 
@@ -93,58 +83,5 @@ public class PlayerChestInteraction : MonoBehaviour
         }
 
         return nearest;
-    }
-
-    private void TakeSelectedItem()
-    {
-        string itemName = openChest.Contents[selectedIndex].item.ItemName;
-        int taken = openChest.Take(selectedIndex, inventory);
-
-        message = taken > 0 ? $"Picked up {itemName} x {taken}." : "Inventory is full.";
-        selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, openChest.Contents.Count - 1));
-    }
-
-    private void CloseChest()
-    {
-        openChest = null;
-        selectedIndex = 0;
-        message = "";
-    }
-
-    private void OnGUI()
-    {
-        if (nearbyChest == null)
-            return;
-
-        GUILayout.BeginArea(new Rect(20, 20, 320, Screen.height - 40), GUI.skin.box);
-
-        if (openChest == null)
-        {
-            GUILayout.Label($"{interactKey} — Open chest");
-        }
-        else
-        {
-            GUILayout.Label("Chest");
-
-            if (openChest.Contents.Count == 0)
-                GUILayout.Label("The chest is empty.");
-
-            for (int i = 0; i < openChest.Contents.Count; i++)
-            {
-                PlayerInventory.Slot slot = openChest.Contents[i];
-                string marker = i == selectedIndex ? "> " : "   ";
-                GUILayout.Label($"{marker}{slot.item.ItemName} × {slot.amount}");
-            }
-
-            if (openChest.Contents.Count > 0)
-                GUILayout.Label($"↑ ↓ Select    {interactKey} — Take");
-
-            GUILayout.Label("Esc — Close");
-
-            if (message.Length > 0)
-                GUILayout.Label(message);
-        }
-
-        GUILayout.EndArea();
     }
 }

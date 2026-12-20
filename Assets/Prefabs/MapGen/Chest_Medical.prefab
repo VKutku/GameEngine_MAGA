@@ -80,7 +80,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abc96028d768a97459985e0207cbcb1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LootChest
-  lootTable: []
+  chestType: 2
+  lootDatabase: {fileID: 11400000, guid: 815c9204077618940b8fc8be7a7d62f1, type: 2}
+  chestSlots: 16
+  minNormalItems: 3
+  maxNormalItems: 5
+  commonChance: 60
+  rareChance: 27
+  epicChance: 10
+  legendaryChance: 3
+  militaryWeaponsToDrop: 1
 --- !u!65 &653289474496869105
 BoxCollider:
   m_ObjectHideFlags: 0

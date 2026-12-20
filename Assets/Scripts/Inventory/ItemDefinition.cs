@@ -3,6 +3,22 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+public enum ItemRarity
+{
+    Common,
+    Rare,
+    Epic,
+    Legendary
+}
+
+public enum ItemCategory
+{
+    General,
+    Medical,
+    MilitaryAmmo,
+    MilitaryWeapon
+}
+
 [CreateAssetMenu(menuName = "Inventory/Item", fileName = "NewItem")]
 public class ItemDefinition : ScriptableObject
 {
@@ -16,13 +32,34 @@ public class ItemDefinition : ScriptableObject
     }
 
     [SerializeField] private string itemName = "New Item";
+    [SerializeField] private Sprite icon;
+    [SerializeField] private ItemRarity rarity = ItemRarity.Common;
+    [SerializeField] private ItemCategory category = ItemCategory.General;
     [SerializeField, Min(1)] private int maxStackSize = 20;
+    [SerializeField, Min(0)] private int value = 0;
     [SerializeField] private List<DropAmount> dropAmounts = new List<DropAmount>();
+    [SerializeField] private WeaponData linkedWeapon;
 
     public string ItemName => itemName;
+    public Sprite Icon => icon;
+    public ItemRarity Rarity => rarity;
+    public ItemCategory Category => category;
     public int MaxStackSize => maxStackSize;
-    [SerializeField, Min(0)] private int value = 0;
-    public int Value => value; // Uyarının Kaldırılması için eklendi sonrasında silinecek unutma!!!
+    public int Value => value;
+    public WeaponData LinkedWeapon => linkedWeapon;
+
+    public static ItemDefinition CreateRuntimeWeaponItem(WeaponData weapon, Sprite iconSprite)
+    {
+        ItemDefinition def = CreateInstance<ItemDefinition>();
+        def.itemName = weapon != null ? weapon.WeaponName : "Weapon";
+        def.icon = iconSprite;
+        def.rarity = ItemRarity.Common;
+        def.category = ItemCategory.MilitaryWeapon;
+        def.maxStackSize = 1;
+        def.value = 100;
+        def.linkedWeapon = weapon;
+        return def;
+    }
 
     public int RollDropAmount()
     {

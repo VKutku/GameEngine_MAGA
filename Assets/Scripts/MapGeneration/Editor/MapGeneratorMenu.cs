@@ -11,7 +11,7 @@ namespace LowPolyMapGen.Editor
         private const string PrefabFolder = "Assets/Prefabs/MapGen";
         private const string AssetFolder = "Assets/Prefabs/MapGen/Assets";
         private const string FloorPresetsRoot = "Assets/Prefabs/MapGen/FloorPresets";
-        private const string BurakScenePath = "Assets/Scenes/Burak.unity";
+        private const string MainScenePath = "Assets/Scenes/Main_Scene.unity";
         private const string DollhouseRoot = "Assets/LowPolyInteriorsFree/Prefabs";
         private const string CityBuilderRoot = "Assets/Art/CityBuilder/FBX";
 
@@ -72,10 +72,13 @@ namespace LowPolyMapGen.Editor
 
             // 2. Create/assign LootChest prefab & Zombie prefabs
             EnsureLootChestAndZombies(out GameObject chestPrefab, out GameObject[] zombies);
+            city.gridWidth = 17;
+            city.gridDepth = 17;
+            city.parkedVehicleCount = 28;
             city.lootChestPrefab = chestPrefab;
-            city.maxLootChests = 16;
+            city.maxLootChests = 45;
             city.zombiePrefabs = zombies;
-            city.zombieCount = 22;
+            city.zombieCount = 38;
 
             // 3. Ensure Playtest Player with GrapplingHook + Canvas
             GameObject player = EnsurePlaytestPlayer(activeScene);
@@ -98,7 +101,93 @@ namespace LowPolyMapGen.Editor
             EditorSceneManager.MarkSceneDirty(activeScene);
             Selection.activeGameObject = city.gameObject;
 
-            Debug.Log("[CityMapGen] Fresh Organic City Playtest ready! Press Play -> 1: Weapon, 2: Grapple Hook, E: Open Chest, F1: Seed HUD, F5: New Random City.");
+            Debug.Log("[CityMapGen] Fresh Organic City Playtest ready! Press Play -> 1: Rifle, 2: Pistol, 3: Melee, 4: Grapple Hook, E: Open Chest, F1: Seed HUD, F5: New Random City.");
+        }
+
+        [MenuItem("Tools/City Map/Apply Larger Map & More Chests (Current Scene)", false, 3)]
+        public static void ApplyLargerMapAndChests()
+        {
+            CityMapGenerator city = Object.FindAnyObjectByType<CityMapGenerator>(FindObjectsInactive.Include);
+            if (city == null)
+            {
+                Debug.LogWarning("[CityMapGen] No CityMapGenerator found in active scene.");
+                return;
+            }
+
+            Undo.RecordObject(city, "Apply Larger Map & Chests");
+            city.gridWidth = 17;
+            city.gridDepth = 17;
+            city.maxLootChests = 45;
+            city.parkedVehicleCount = 28;
+            city.zombieCount = 38;
+            city.GenerateRandomCity();
+            EditorUtility.SetDirty(city);
+            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            Selection.activeGameObject = city.gameObject;
+            Debug.Log("[CityMapGen] Applied larger map (17x17) and increased chests (45).");
+        }
+
+        [MenuItem("Tools/City Map/Sync Latest Player From Main_Scene (Keep Current City)", false, 2)]
+        public static void SyncPlayerFromMainScene()
+        {
+            Scene activeScene = SceneManager.GetActiveScene();
+            if (IsProtectedTeammateScene(activeScene))
+            {
+                EditorUtility.DisplayDialog(
+                    "Protected Scene",
+                    $"'{activeScene.name}' is a shared/teammate scene. Please open 'City_Playtest' first.",
+                    "OK");
+                return;
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainScenePath) == null)
+            {
+                Debug.LogWarning($"[CityMapGen] Could not find '{MainScenePath}'.");
+                return;
+            }
+
+            List<GameObject> toDestroy = new List<GameObject>();
+            foreach (GameObject root in activeScene.GetRootGameObjects())
+            {
+                if (root.CompareTag("Player") || root.GetComponent<Canvas>() != null)
+                {
+                    toDestroy.Add(root);
+                }
+            }
+
+            foreach (GameObject oldObj in toDestroy)
+            {
+                Undo.DestroyObjectImmediate(oldObj);
+            }
+
+            GameObject newPlayer = ImportPlayerFromMainScene(activeScene);
+            if (newPlayer == null)
+            {
+                Debug.LogWarning("[CityMapGen] Could not import Player from Main_Scene.");
+                return;
+            }
+
+            CityMapGenerator city = Object.FindAnyObjectByType<CityMapGenerator>(FindObjectsInactive.Include);
+            if (city != null)
+            {
+                city.playerTransform = newPlayer.transform;
+                city.teleportPlayerOnGenerate = true;
+
+                Transform spawnMarker = city.transform.Find("GeneratedCity/PlayerSpawnPoint");
+                if (spawnMarker != null)
+                {
+                    CharacterController cc = newPlayer.GetComponent<CharacterController>();
+                    if (cc != null) cc.enabled = false;
+                    newPlayer.transform.SetPositionAndRotation(spawnMarker.position, spawnMarker.rotation);
+                    if (cc != null) cc.enabled = true;
+                }
+
+                EditorUtility.SetDirty(city);
+            }
+
+            EditorSceneManager.MarkSceneDirty(activeScene);
+            Selection.activeGameObject = newPlayer;
+            Debug.Log("[CityMapGen] Synced latest Player (4 weapon slots, animations, VFX, GrapplingHook, Lean & HUD) from Main_Scene! Press Ctrl+S to save.");
         }
 
         [MenuItem("Tools/City Map/Generate Random City", false, 20)]
@@ -632,20 +721,25 @@ namespace LowPolyMapGen.Editor
         {
             foreach (GameObject root in targetScene.GetRootGameObjects())
             {
-                if (root.CompareTag("Player") && root.GetComponentInChildren<GrapplingHook>(true) != null)
+                if (root.CompareTag("Player") && root.GetComponent<EquipmentManager>() != null)
                 {
                     ConfigurePlaytestPlayer(root);
                     return root;
                 }
             }
 
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BurakScenePath) == null)
+            return ImportPlayerFromMainScene(targetScene);
+        }
+
+        private static GameObject ImportPlayerFromMainScene(Scene targetScene)
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainScenePath) == null)
             {
-                Debug.LogWarning($"[CityMapGen] Could not find '{BurakScenePath}' to copy Player with GrapplingHook.");
+                Debug.LogWarning($"[CityMapGen] Could not find '{MainScenePath}' to copy latest Player.");
                 return null;
             }
 
-            Scene burakScene = EditorSceneManager.OpenScene(BurakScenePath, OpenSceneMode.Additive);
+            Scene sourceScene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
             GameObject importedPlayer = null;
             bool targetHasCanvas = HasRootComponent<Canvas>(targetScene);
             bool targetHasEventSystem = HasRootNamed(targetScene, "EventSystem");
@@ -659,7 +753,7 @@ namespace LowPolyMapGen.Editor
                 }
 
                 List<GameObject> toMove = new List<GameObject>();
-                foreach (GameObject root in burakScene.GetRootGameObjects())
+                foreach (GameObject root in sourceScene.GetRootGameObjects())
                 {
                     if (root.CompareTag("Player"))
                     {
@@ -681,7 +775,7 @@ namespace LowPolyMapGen.Editor
             }
             finally
             {
-                EditorSceneManager.CloseScene(burakScene, true);
+                EditorSceneManager.CloseScene(sourceScene, true);
             }
 
             if (importedPlayer != null)

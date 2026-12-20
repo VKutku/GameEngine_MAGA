@@ -57,12 +57,27 @@ public class PlayerMovement : MonoBehaviour
     private float targetRopeLength;
 
     public event Action OnHookEnd;
+    public float CurrentStamina => currentStamina;
+    public float MaxStamina => maxStamina;
+    public bool IsExhausted => isExhausted;
 
     private bool isSliding;
     private float slideTimer;
     private float nextSlideTime;
     private Vector3 slideDirection;
     private bool isHookClimbing;
+    private bool inputLocked;
+
+    public void SetInputLocked(bool locked)
+    {
+        inputLocked = locked;
+        if (locked)
+        {
+            moveInput = Vector2.zero;
+            isSprinting = false;
+            if (isHooked) StopHook();
+        }
+    }
     private float hookElapsedTime;
 
     public bool IsSliding => isSliding;
@@ -136,6 +151,13 @@ public class PlayerMovement : MonoBehaviour
 
     private void ReadInput()
     {
+        if (inputLocked)
+        {
+            moveInput = Vector2.zero;
+            isSprinting = false;
+            return;
+        }
+
         moveInput = inputActions.Movement.Moving.ReadValue<Vector2>();
 
         isCrouching = inputActions.Movement.Crouch.IsPressed();
@@ -220,6 +242,8 @@ public class PlayerMovement : MonoBehaviour
     }
     private void OnJump(InputAction.CallbackContext context)
     {
+        if (inputLocked) return;
+
         if (isHooked)
         {
             if (hookElapsedTime >= minHookTimeForJumpBoost)
@@ -409,6 +433,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnCrouchPressed(InputAction.CallbackContext context)
     {
+        if (inputLocked) return;
         if (!isSprinting || !isGrounded || isHooked || isSliding) return;
         if (Time.time < nextSlideTime) return;
 
