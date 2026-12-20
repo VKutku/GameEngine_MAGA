@@ -20,6 +20,27 @@ public class FirearmWeapon : MonoBehaviour
     [Header("Visual Effects")]
     [SerializeField] private LineRenderer bulletTrail;
     [SerializeField] private float trailDuration = 0.05f;
+    [SerializeField] private float tracerSpeed = 180f;
+    [SerializeField] private float tracerLength = 4f;
+    [SerializeField] private ParticleSystem muzzleFlash;
+
+    [Header("Procedural Motion Settings")]
+    [SerializeField] private Vector3 reloadPositionOffset = new Vector3(0f, -0.14f, -0.04f);
+    [SerializeField] private Vector3 reloadRotationOffset = new Vector3(35f, 15f, -20f);
+    [SerializeField] private float motionLerpSpeed = 14f;
+
+    [Header("Weapon Animator")]
+    [SerializeField] private Animator weaponAnimator;
+    [SerializeField] private bool hasFireAnimation = false;
+
+    [Header("Equip Motion Settings")]
+    [SerializeField] private Vector3 equipStartPosOffset = new Vector3(0f, -0.35f, -0.08f);
+    [SerializeField] private Vector3 equipStartRotOffset = new Vector3(40f, 0f, -15f);
+    [SerializeField, Min(0.05f)] private float equipDuration = 0.25f;
+    [SerializeField, Min(1f)] private float equipLerpSpeed = 12f;
+
+    private static readonly int ReloadAnimHash = Animator.StringToHash("Reload");
+    private static readonly int FireAnimHash = Animator.StringToHash("Fire");
 
     public WeaponData Data => weaponData;
     public int CurrentAmmo => currentAmmo;
@@ -35,6 +56,13 @@ public class FirearmWeapon : MonoBehaviour
     private bool isReloading;
     private Coroutine reloadRoutine;
     private Coroutine trailRoutine;
+    private Vector3[] trailPoints;
+    private Vector3[] animatedTrailPoints;
+    private Vector3 initialLocalPos;
+    private Quaternion initialLocalRot;
+    private float currentKickBack;
+    private float currentKickUp;
+    private float equipFinishTime;
 
     private void Awake()
     {
@@ -46,11 +74,24 @@ public class FirearmWeapon : MonoBehaviour
         if (weaponData != null)
         {
             currentAmmo = weaponData.MagazineSize;
+            trailPoints = new Vector3[weaponData.PelletsPerShot * 2];
+            if (weaponData != null)
+                {
+                    currentAmmo = weaponData.MagazineSize;
+                    trailPoints = new Vector3[weaponData.PelletsPerShot * 2];
+                    animatedTrailPoints = new Vector3[weaponData.PelletsPerShot * 2];
+                }
         }
+
+        initialLocalPos = transform.localPosition;
+        initialLocalRot = transform.localRotation;
     }
 
     private void OnEnable()
     {
+        ResetProceduralMotion();
+        StartEquipMotion();
+
         if (fireAction != null)
         {
             fireAction.action.Enable();
@@ -95,10 +136,19 @@ public class FirearmWeapon : MonoBehaviour
         {
             bulletTrail.enabled = false;
         }
+
+        if (muzzleFlash != null)
+        {
+            muzzleFlash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        ResetProceduralMotion();
     }
 
     private void Update()
     {
+        UpdateProceduralMotion();
+
         if (weaponData == null || weaponData.FireMode != FireMode.FullAuto) return;
         if (fireAction == null || !fireAction.action.IsPressed()) return;
 
@@ -132,42 +182,63 @@ public class FirearmWeapon : MonoBehaviour
         nextFireTime = Time.time + weaponData.FireRate;
         currentAmmo--;
         Shoot();
+
+        if (muzzleFlash != null)
+        {
+            muzzleFlash.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            muzzleFlash.Play(true);
+        }
+
+        ApplyRecoilKick();
+            
+        if (hasFireAnimation && weaponAnimator != null)
+        {
+            weaponAnimator.SetTrigger(FireAnimHash);
+        }
+        
         NotifyAmmoChanged();
     }
 
     private void Shoot()
     {
         int pellets = weaponData.PelletsPerShot;
-        Vector3 lastTrailPoint = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)).GetPoint(weaponData.Range);
+        Vector3 muzzlePos = firePoint != null ? firePoint.position : playerCamera.transform.position;
 
         for (int i = 0; i < pellets; i++)
         {
             Ray ray = GetShotRay();
+            Vector3 hitPoint;
 
             if (Physics.Raycast(ray, out RaycastHit hit, weaponData.Range, hitLayers))
             {
-                lastTrailPoint = hit.point;
+                hitPoint = hit.point;
 
                 ZombieLimb limb = hit.collider.GetComponent<ZombieLimb>();
                 if (limb != null)
                 {
-                    limb.TakeLimbDamage(weaponData.Damage);
+                    limb.TakeLimbDamage(weaponData.Damage, hit.point, hit.normal);
                 }
             }
-            else if (i == 0)
+            else
             {
-                lastTrailPoint = ray.GetPoint(weaponData.Range);
+                hitPoint = ray.GetPoint(weaponData.Range);
+            }
+
+            if (trailPoints != null && i * 2 + 1 < trailPoints.Length)
+            {
+                trailPoints[i * 2] = muzzlePos;
+                trailPoints[i * 2 + 1] = hitPoint;
             }
         }
 
-        if (bulletTrail != null && firePoint != null)
+        if (bulletTrail != null && firePoint != null && trailPoints != null)
         {
             if (trailRoutine != null)
             {
                 StopCoroutine(trailRoutine);
             }
 
-            trailRoutine = StartCoroutine(SpawnTrail(lastTrailPoint));
+            trailRoutine = StartCoroutine(SpawnTrail());
         }
 
         Debug.Log($"[WEAPON: {weaponData.WeaponName}] Fired | Ammo: {currentAmmo}/{weaponData.MagazineSize} | Reserve: {GetReserveAmmoDisplay()}");
@@ -212,6 +283,12 @@ public class FirearmWeapon : MonoBehaviour
     {
         isReloading = true;
         OnReloadStateChanged?.Invoke(true);
+        
+        if (weaponAnimator != null)
+        {
+            weaponAnimator.SetTrigger(ReloadAnimHash);
+        }
+
         Debug.Log($"[WEAPON: {weaponData.WeaponName}] Reloading ({weaponData.ReloadTime}s)...");
 
         yield return new WaitForSeconds(weaponData.ReloadTime);
@@ -247,6 +324,11 @@ public class FirearmWeapon : MonoBehaviour
             reloadRoutine = null;
         }
 
+        if (weaponAnimator != null)
+        {
+            weaponAnimator.ResetTrigger(ReloadAnimHash);
+        }
+
         isReloading = false;
         OnReloadStateChanged?.Invoke(false);
     }
@@ -270,15 +352,110 @@ public class FirearmWeapon : MonoBehaviour
         OnAmmoChanged?.Invoke(currentAmmo, GetReserveAmmo());
     }
 
-    private IEnumerator SpawnTrail(Vector3 hitPoint)
+    private IEnumerator SpawnTrail()
     {
+        bulletTrail.positionCount = trailPoints.Length;
         bulletTrail.enabled = true;
-        bulletTrail.SetPosition(0, firePoint.position);
-        bulletTrail.SetPosition(1, hitPoint);
 
-        yield return new WaitForSeconds(trailDuration);
+        if (weaponData.PelletsPerShot == 1)
+        {
+            Vector3 start = trailPoints[0];
+            Vector3 end = trailPoints[1];
+            float distance = Vector3.Distance(start, end);
+            Vector3 dir = distance > 0.001f ? (end - start) / distance : firePoint.forward;
+
+            float effectiveLength = Mathf.Min(tracerLength, distance * 0.5f);
+            float duration = Mathf.Clamp(distance / tracerSpeed, 0.035f, trailDuration);
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float travel = t * (distance + effectiveLength);
+
+                float headDist = Mathf.Min(travel, distance);
+                float tailDist = Mathf.Max(0f, travel - effectiveLength);
+
+                animatedTrailPoints[0] = start + dir * tailDist;
+                animatedTrailPoints[1] = start + dir * headDist;
+                bulletTrail.SetPositions(animatedTrailPoints);
+
+                yield return null;
+            }
+        }
+        else
+        {
+            float elapsed = 0f;
+            float expandDuration = trailDuration * 0.5f;
+
+            while (elapsed < trailDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = expandDuration > 0f ? Mathf.Clamp01(elapsed / expandDuration) : 1f;
+
+                for (int i = 0; i < weaponData.PelletsPerShot; i++)
+                {
+                    int idx = i * 2;
+                    animatedTrailPoints[idx] = trailPoints[idx];
+                    animatedTrailPoints[idx + 1] = Vector3.Lerp(trailPoints[idx], trailPoints[idx + 1], t);
+                }
+
+                bulletTrail.SetPositions(animatedTrailPoints);
+                yield return null;
+            }
+        }
 
         bulletTrail.enabled = false;
         trailRoutine = null;
+    }
+
+        private void ApplyRecoilKick()
+    {
+        if (weaponData == null) return;
+
+        currentKickBack = Mathf.Min(currentKickBack + weaponData.RecoilKickBack, weaponData.RecoilKickBack * 2.5f);
+        currentKickUp = Mathf.Min(currentKickUp + weaponData.RecoilKickUp, weaponData.RecoilKickUp * 3f);
+    }
+
+    private void UpdateProceduralMotion()
+    {
+        float returnSpeed = weaponData != null ? weaponData.RecoilReturnSpeed : 12f;
+        currentKickBack = Mathf.Lerp(currentKickBack, 0f, returnSpeed * Time.deltaTime);
+        currentKickUp = Mathf.Lerp(currentKickUp, 0f, returnSpeed * Time.deltaTime);
+
+        Vector3 targetPos;
+        Quaternion targetRot;
+
+        if (isReloading)
+        {
+            targetPos = initialLocalPos + reloadPositionOffset;
+            targetRot = Quaternion.Euler(reloadRotationOffset) * initialLocalRot;
+        }
+        else
+        {
+            targetPos = initialLocalPos + new Vector3(0f, 0f, -currentKickBack);
+            targetRot = Quaternion.Euler(-currentKickUp, 0f, 0f) * initialLocalRot;
+        }
+
+        float activeLerpSpeed = Time.time < equipFinishTime ? equipLerpSpeed : motionLerpSpeed;
+        transform.localPosition = Vector3.Lerp(transform.localPosition, targetPos, activeLerpSpeed * Time.deltaTime);
+        transform.localRotation = Quaternion.Slerp(transform.localRotation, targetRot, activeLerpSpeed * Time.deltaTime);
+    }
+
+    private void ResetProceduralMotion()
+    {
+        currentKickBack = 0f;
+        currentKickUp = 0f;
+        transform.localPosition = initialLocalPos;
+        transform.localRotation = initialLocalRot;
+    }
+
+    private void StartEquipMotion()
+    {
+        equipFinishTime = Time.time + equipDuration;
+        nextFireTime = Mathf.Max(nextFireTime, equipFinishTime);
+        transform.localPosition = initialLocalPos + equipStartPosOffset;
+        transform.localRotation = Quaternion.Euler(equipStartRotOffset) * initialLocalRot;
     }
 }

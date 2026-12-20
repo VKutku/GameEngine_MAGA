@@ -15,8 +15,8 @@ MonoBehaviour:
   weaponName: Sniper
   category: 0
   weaponPrefab: {fileID: 7198475117077221984, guid: 2e84a515acb4bfd4293fd5bd68d0dd54, type: 3}
-  damage: 96
-  fireRate: 1.2
+  damage: 144
+  fireRate: 1.5
   range: 400
   fireMode: 0
   pelletsPerShot: 1
@@ -24,4 +24,7 @@ MonoBehaviour:
   magazineSize: 5
   reloadTime: 2.5
   ammoItem: {fileID: 11400000, guid: d99a3fc9d77ad19479a53efe28db01bf, type: 2}
+  recoilKickBack: 0.26
+  recoilKickUp: 34
+  recoilReturnSpeed: 6
   hitRadius: 0.05

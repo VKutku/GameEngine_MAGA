@@ -111,6 +111,12 @@ MonoBehaviour:
   hitLayers:
     serializedVersion: 2
     m_Bits: 119
-  swingRotationOffset: {x: 25, y: -20, z: 10}
-  swingPositionOffset: {x: -0.08, y: -0.02, z: 0.22}
-  swingDuration: 0.12
+  alternateSwing: 1
+  windupPositionOffset: {x: 0.06, y: 0.04, z: -0.05}
+  windupRotationOffset: {x: -12, y: 22, z: 25}
+  slashPositionOffset: {x: -0.3, y: -0.1, z: 0.22}
+  slashRotationOffset: {x: 28, y: -62, z: 42}
+  windupDuration: 0.04
+  slashDuration: 0.08
+  recoveryDuration: 0.16
+  hitStopDuration: 0.025

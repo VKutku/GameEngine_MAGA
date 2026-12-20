@@ -40,13 +40,20 @@ public class ZombieLimb : MonoBehaviour
 
     public void TakeLimbDamage(float baseDamage)
     {
+        TakeLimbDamage(baseDamage, transform.position, Vector3.up);
+    }
+
+    public void TakeLimbDamage(float baseDamage, Vector3 hitPoint, Vector3 hitNormal)
+    {
         if (mainLimb != null)
         {
-            mainLimb.TakeLimbDamage(baseDamage);
+            mainLimb.TakeLimbDamage(baseDamage, hitPoint, hitNormal);
             return;
         }
 
         if (isDestroyed || parentZombieHealth == null) return;
+
+        parentZombieHealth.SpawnBloodEffect(hitPoint, hitNormal);
 
         currentLimbHP -= baseDamage;
 
@@ -67,6 +74,7 @@ public class ZombieLimb : MonoBehaviour
 
         if (limbType != LimbType.Torso && gameObject.activeInHierarchy)
         {
+            parentZombieHealth.SpawnBloodEffect(transform.position, Vector3.up, true);
             DetachAndDrop();
         }
 

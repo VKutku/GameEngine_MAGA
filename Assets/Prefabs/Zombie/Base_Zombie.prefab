@@ -51,6 +51,9 @@ MonoBehaviour:
   maxMainHP: 144
   currentMoveSpeed: 4
   currentAttackDamage: 20
+  biteAttackDamage: 5
+  bloodVfxPrefab: {fileID: 570125299221738232, guid: a498a3e015afdb041a7d42c0308d918e, type: 3}
+  severBloodScale: 1.6
 --- !u!195 &1359878054746130813
 NavMeshAgent:
   m_ObjectHideFlags: 0

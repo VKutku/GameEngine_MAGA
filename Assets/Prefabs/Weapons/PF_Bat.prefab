@@ -74,7 +74,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 732953fa90bf56942a84625b42cdbf1d, type: 2}
     - target: {fileID: 919132149155446097, guid: b5e70adfb8ea05e4b916b8ece9307065, type: 3}
       propertyPath: m_Name
-      value: Bat
+      value: PF_Bat
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b5e70adfb8ea05e4b916b8ece9307065, type: 3}
       propertyPath: m_IsActive
@@ -111,6 +111,12 @@ MonoBehaviour:
   hitLayers:
     serializedVersion: 2
     m_Bits: 119
-  swingRotationOffset: {x: 35, y: -55, z: 25}
-  swingPositionOffset: {x: -0.12, y: -0.05, z: 0.15}
-  swingDuration: 0.25
+  alternateSwing: 1
+  windupPositionOffset: {x: 0.14, y: 0.8, z: -0.08}
+  windupRotationOffset: {x: -15, y: 38, z: -32}
+  slashPositionOffset: {x: -0.36, y: -0.1, z: 0.24}
+  slashRotationOffset: {x: 30, y: -72, z: 40}
+  windupDuration: 0.1
+  slashDuration: 0.1
+  recoveryDuration: 0.28
+  hitStopDuration: 0.04

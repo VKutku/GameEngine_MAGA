@@ -13,6 +13,10 @@ public class ZombieHealth : MonoBehaviour
     [SerializeField] private float currentAttackDamage = 20f;
     [SerializeField] private float biteAttackDamage = 5f;
 
+    [Header("Visual Effects")]
+    [SerializeField] private ParticleSystem bloodVfxPrefab;
+    [SerializeField] private float severBloodScale = 1.6f;
+
     private int destroyedArmsCount = 0;
     private int destroyedLegsCount = 0;
     private bool isCrawling = false;
@@ -95,6 +99,22 @@ public class ZombieHealth : MonoBehaviour
                     Debug.Log($"[ZOMBIE] Both legs severed! Switched to slow crawling. Speed: {currentMoveSpeed}");
                 }
                 break;
+        }
+    }
+
+    public void SpawnBloodEffect(Vector3 hitPoint, Vector3 hitNormal, bool isLimbSevered = false)
+    {
+        if (bloodVfxPrefab == null) return;
+
+        Quaternion rot = hitNormal.sqrMagnitude > 0.001f
+            ? Quaternion.LookRotation(hitNormal)
+            : Quaternion.identity;
+
+        ParticleSystem vfx = Instantiate(bloodVfxPrefab, hitPoint, rot);
+
+        if (isLimbSevered)
+        {
+            vfx.transform.localScale *= severBloodScale;
         }
     }
 

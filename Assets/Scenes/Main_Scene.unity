@@ -1820,7 +1820,7 @@ MonoBehaviour:
   gadgetObject: {fileID: 689499255}
   startingRifle: {fileID: 11400000, guid: c4819d26a6ae98546bbf5d99cde8ef4e, type: 2}
   startingPistol: {fileID: 11400000, guid: 80d4df3a03a4b1d4ca495983edb8bee3, type: 2}
-  startingMelee: {fileID: 11400000, guid: 8888c108691e98843a55137fdecfc6fb, type: 2}
+  startingMelee: {fileID: 11400000, guid: 844b7b013c0f2444fa11ef123b1e0b87, type: 2}
 --- !u!114 &1601886463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2088,6 +2088,10 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 27826a53f0b0e72478da0db78b3f11cc, type: 2}
     chance: 50
   - item: {fileID: 11400000, guid: 3cf2c881b69cce947b837bd4958e7b62, type: 2}
+    chance: 100
+  - item: {fileID: 11400000, guid: 34e96211ecc848246a08f80e316b4e10, type: 2}
+    chance: 100
+  - item: {fileID: 11400000, guid: d99a3fc9d77ad19479a53efe28db01bf, type: 2}
     chance: 100
 --- !u!65 &1888350289
 BoxCollider:

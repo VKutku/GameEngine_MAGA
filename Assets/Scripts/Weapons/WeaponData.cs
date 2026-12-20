@@ -34,6 +34,11 @@ public class WeaponData : ScriptableObject
     [SerializeField, Min(0.1f)] private float reloadTime = 1.5f;
     [SerializeField] private ItemDefinition ammoItem;
 
+    [Header("Visual Recoil Settings")]
+    [SerializeField, Min(0f)] private float recoilKickBack = 0.06f;
+    [SerializeField, Min(0f)] private float recoilKickUp = 5f;
+    [SerializeField, Min(1f)] private float recoilReturnSpeed = 12f;
+
     [Header("Melee Settings (Close Range)")]
     [SerializeField, Min(0.05f)] private float hitRadius = 0.35f;
 
@@ -51,6 +56,10 @@ public class WeaponData : ScriptableObject
     public int MagazineSize => magazineSize;
     public float ReloadTime => reloadTime;
     public ItemDefinition AmmoItem => ammoItem;
+
+    public float RecoilKickBack => recoilKickBack;
+    public float RecoilKickUp => recoilKickUp;
+    public float RecoilReturnSpeed => recoilReturnSpeed;
 
     public float HitRadius => hitRadius;
 }
