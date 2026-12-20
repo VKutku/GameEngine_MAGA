@@ -292,6 +292,46 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
             ""id"": ""cfdbbc4e-2b0e-47b5-b4e4-9edd2a939abe"",
             ""actions"": [
                 {
+                    ""name"": ""EquipmentSlot1"",
+                    ""type"": ""Button"",
+                    ""id"": ""779b617d-1501-4e40-b808-e01e878b82c4"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""EquipmentSlot2"",
+                    ""type"": ""Button"",
+                    ""id"": ""fbb2e12f-9da2-4d14-a759-4966951288f1"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""EquipmentSlot3"",
+                    ""type"": ""Button"",
+                    ""id"": ""6bd252e0-49f3-4d33-a2a4-1b622125335e"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""EquipmentSlot4"",
+                    ""type"": ""Button"",
+                    ""id"": ""17b4b9c3-8983-4171-814a-33791093d7fc"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""Fire"",
                     ""type"": ""Button"",
                     ""id"": ""bf12ab4e-9478-49b9-abd4-6b81f163f105"",
@@ -302,29 +342,19 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""EquipSlot1"",
-                    ""type"": ""Button"",
-                    ""id"": ""779b617d-1501-4e40-b808-e01e878b82c4"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
-                },
-                {
-                    ""name"": ""EquipSlot2"",
-                    ""type"": ""Button"",
-                    ""id"": ""fbb2e12f-9da2-4d14-a759-4966951288f1"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
-                },
-                {
                     ""name"": ""Swing"",
                     ""type"": ""Button"",
                     ""id"": ""fc9f0942-f97a-4e19-90cf-8736c2c5c89d"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Reload"",
+                    ""type"": ""Button"",
+                    ""id"": ""3924e965-696c-4ac6-bb1d-1bda7d409db7"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -351,7 +381,7 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""EquipSlot1"",
+                    ""action"": ""EquipmentSlot1"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -362,7 +392,7 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""EquipSlot2"",
+                    ""action"": ""EquipmentSlot2"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -374,6 +404,39 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Swing"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d7deeb92-f30a-4fb7-ba18-b46ddcbb32c1"",
+                    ""path"": ""<Keyboard>/3"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""EquipmentSlot3"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""bc8cf32e-5ed1-44da-9048-277868728f1b"",
+                    ""path"": ""<Keyboard>/4"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""EquipmentSlot4"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""44ca2ea7-06d8-483d-b5f7-3b258b668012"",
+                    ""path"": ""<Keyboard>/r"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Reload"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -393,10 +456,13 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         m_Movement_LeanRight = m_Movement.FindAction("LeanRight", throwIfNotFound: true);
         // Action
         m_Action = asset.FindActionMap("Action", throwIfNotFound: true);
+        m_Action_EquipmentSlot1 = m_Action.FindAction("EquipmentSlot1", throwIfNotFound: true);
+        m_Action_EquipmentSlot2 = m_Action.FindAction("EquipmentSlot2", throwIfNotFound: true);
+        m_Action_EquipmentSlot3 = m_Action.FindAction("EquipmentSlot3", throwIfNotFound: true);
+        m_Action_EquipmentSlot4 = m_Action.FindAction("EquipmentSlot4", throwIfNotFound: true);
         m_Action_Fire = m_Action.FindAction("Fire", throwIfNotFound: true);
-        m_Action_EquipSlot1 = m_Action.FindAction("EquipSlot1", throwIfNotFound: true);
-        m_Action_EquipSlot2 = m_Action.FindAction("EquipSlot2", throwIfNotFound: true);
         m_Action_Swing = m_Action.FindAction("Swing", throwIfNotFound: true);
+        m_Action_Reload = m_Action.FindAction("Reload", throwIfNotFound: true);
     }
 
     ~@MovementSystem()
@@ -640,10 +706,13 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
     // Action
     private readonly InputActionMap m_Action;
     private List<IActionActions> m_ActionActionsCallbackInterfaces = new List<IActionActions>();
+    private readonly InputAction m_Action_EquipmentSlot1;
+    private readonly InputAction m_Action_EquipmentSlot2;
+    private readonly InputAction m_Action_EquipmentSlot3;
+    private readonly InputAction m_Action_EquipmentSlot4;
     private readonly InputAction m_Action_Fire;
-    private readonly InputAction m_Action_EquipSlot1;
-    private readonly InputAction m_Action_EquipSlot2;
     private readonly InputAction m_Action_Swing;
+    private readonly InputAction m_Action_Reload;
     /// <summary>
     /// Provides access to input actions defined in input action map "Action".
     /// </summary>
@@ -656,21 +725,33 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         /// </summary>
         public ActionActions(@MovementSystem wrapper) { m_Wrapper = wrapper; }
         /// <summary>
+        /// Provides access to the underlying input action "Action/EquipmentSlot1".
+        /// </summary>
+        public InputAction @EquipmentSlot1 => m_Wrapper.m_Action_EquipmentSlot1;
+        /// <summary>
+        /// Provides access to the underlying input action "Action/EquipmentSlot2".
+        /// </summary>
+        public InputAction @EquipmentSlot2 => m_Wrapper.m_Action_EquipmentSlot2;
+        /// <summary>
+        /// Provides access to the underlying input action "Action/EquipmentSlot3".
+        /// </summary>
+        public InputAction @EquipmentSlot3 => m_Wrapper.m_Action_EquipmentSlot3;
+        /// <summary>
+        /// Provides access to the underlying input action "Action/EquipmentSlot4".
+        /// </summary>
+        public InputAction @EquipmentSlot4 => m_Wrapper.m_Action_EquipmentSlot4;
+        /// <summary>
         /// Provides access to the underlying input action "Action/Fire".
         /// </summary>
         public InputAction @Fire => m_Wrapper.m_Action_Fire;
         /// <summary>
-        /// Provides access to the underlying input action "Action/EquipSlot1".
-        /// </summary>
-        public InputAction @EquipSlot1 => m_Wrapper.m_Action_EquipSlot1;
-        /// <summary>
-        /// Provides access to the underlying input action "Action/EquipSlot2".
-        /// </summary>
-        public InputAction @EquipSlot2 => m_Wrapper.m_Action_EquipSlot2;
-        /// <summary>
         /// Provides access to the underlying input action "Action/Swing".
         /// </summary>
         public InputAction @Swing => m_Wrapper.m_Action_Swing;
+        /// <summary>
+        /// Provides access to the underlying input action "Action/Reload".
+        /// </summary>
+        public InputAction @Reload => m_Wrapper.m_Action_Reload;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -697,18 +778,27 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         {
             if (instance == null || m_Wrapper.m_ActionActionsCallbackInterfaces.Contains(instance)) return;
             m_Wrapper.m_ActionActionsCallbackInterfaces.Add(instance);
+            @EquipmentSlot1.started += instance.OnEquipmentSlot1;
+            @EquipmentSlot1.performed += instance.OnEquipmentSlot1;
+            @EquipmentSlot1.canceled += instance.OnEquipmentSlot1;
+            @EquipmentSlot2.started += instance.OnEquipmentSlot2;
+            @EquipmentSlot2.performed += instance.OnEquipmentSlot2;
+            @EquipmentSlot2.canceled += instance.OnEquipmentSlot2;
+            @EquipmentSlot3.started += instance.OnEquipmentSlot3;
+            @EquipmentSlot3.performed += instance.OnEquipmentSlot3;
+            @EquipmentSlot3.canceled += instance.OnEquipmentSlot3;
+            @EquipmentSlot4.started += instance.OnEquipmentSlot4;
+            @EquipmentSlot4.performed += instance.OnEquipmentSlot4;
+            @EquipmentSlot4.canceled += instance.OnEquipmentSlot4;
             @Fire.started += instance.OnFire;
             @Fire.performed += instance.OnFire;
             @Fire.canceled += instance.OnFire;
-            @EquipSlot1.started += instance.OnEquipSlot1;
-            @EquipSlot1.performed += instance.OnEquipSlot1;
-            @EquipSlot1.canceled += instance.OnEquipSlot1;
-            @EquipSlot2.started += instance.OnEquipSlot2;
-            @EquipSlot2.performed += instance.OnEquipSlot2;
-            @EquipSlot2.canceled += instance.OnEquipSlot2;
             @Swing.started += instance.OnSwing;
             @Swing.performed += instance.OnSwing;
             @Swing.canceled += instance.OnSwing;
+            @Reload.started += instance.OnReload;
+            @Reload.performed += instance.OnReload;
+            @Reload.canceled += instance.OnReload;
         }
 
         /// <summary>
@@ -720,18 +810,27 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="ActionActions" />
         private void UnregisterCallbacks(IActionActions instance)
         {
+            @EquipmentSlot1.started -= instance.OnEquipmentSlot1;
+            @EquipmentSlot1.performed -= instance.OnEquipmentSlot1;
+            @EquipmentSlot1.canceled -= instance.OnEquipmentSlot1;
+            @EquipmentSlot2.started -= instance.OnEquipmentSlot2;
+            @EquipmentSlot2.performed -= instance.OnEquipmentSlot2;
+            @EquipmentSlot2.canceled -= instance.OnEquipmentSlot2;
+            @EquipmentSlot3.started -= instance.OnEquipmentSlot3;
+            @EquipmentSlot3.performed -= instance.OnEquipmentSlot3;
+            @EquipmentSlot3.canceled -= instance.OnEquipmentSlot3;
+            @EquipmentSlot4.started -= instance.OnEquipmentSlot4;
+            @EquipmentSlot4.performed -= instance.OnEquipmentSlot4;
+            @EquipmentSlot4.canceled -= instance.OnEquipmentSlot4;
             @Fire.started -= instance.OnFire;
             @Fire.performed -= instance.OnFire;
             @Fire.canceled -= instance.OnFire;
-            @EquipSlot1.started -= instance.OnEquipSlot1;
-            @EquipSlot1.performed -= instance.OnEquipSlot1;
-            @EquipSlot1.canceled -= instance.OnEquipSlot1;
-            @EquipSlot2.started -= instance.OnEquipSlot2;
-            @EquipSlot2.performed -= instance.OnEquipSlot2;
-            @EquipSlot2.canceled -= instance.OnEquipSlot2;
             @Swing.started -= instance.OnSwing;
             @Swing.performed -= instance.OnSwing;
             @Swing.canceled -= instance.OnSwing;
+            @Reload.started -= instance.OnReload;
+            @Reload.performed -= instance.OnReload;
+            @Reload.canceled -= instance.OnReload;
         }
 
         /// <summary>
@@ -830,6 +929,34 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
     public interface IActionActions
     {
         /// <summary>
+        /// Method invoked when associated input action "EquipmentSlot1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnEquipmentSlot1(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "EquipmentSlot2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnEquipmentSlot2(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "EquipmentSlot3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnEquipmentSlot3(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "EquipmentSlot4" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnEquipmentSlot4(InputAction.CallbackContext context);
+        /// <summary>
         /// Method invoked when associated input action "Fire" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
@@ -837,25 +964,18 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnFire(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "EquipSlot1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnEquipSlot1(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "EquipSlot2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnEquipSlot2(InputAction.CallbackContext context);
-        /// <summary>
         /// Method invoked when associated input action "Swing" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSwing(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Reload" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnReload(InputAction.CallbackContext context);
     }
 }

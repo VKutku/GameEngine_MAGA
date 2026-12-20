@@ -58,4 +58,45 @@ public class PlayerInventory : MonoBehaviour
         if (slot.amount == 0)
             slots.RemoveAt(slotIndex);
     }
+
+    public int GetItemCount(ItemDefinition item)
+    {
+        if (item == null) return 0;
+
+        int total = 0;
+        foreach (Slot slot in slots)
+        {
+            if (slot.item == item)
+            {
+                total += slot.amount;
+            }
+        }
+
+        return total;
+    }
+
+    public int ConsumeItem(ItemDefinition item, int amount)
+    {
+        if (item == null || amount <= 0) return 0;
+
+        int remainingToConsume = amount;
+
+        // Iterate backwards so removing empty slots does not shift upcoming indices
+        for (int i = slots.Count - 1; i >= 0 && remainingToConsume > 0; i--)
+        {
+            Slot slot = slots[i];
+            if (slot.item != item) continue;
+
+            int taken = Mathf.Min(slot.amount, remainingToConsume);
+            slot.amount -= taken;
+            remainingToConsume -= taken;
+
+            if (slot.amount <= 0)
+            {
+                slots.RemoveAt(i);
+            }
+        }
+
+        return amount - remainingToConsume;
+    }
 }

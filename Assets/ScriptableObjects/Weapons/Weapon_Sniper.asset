@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2a3900a76cb6b046ba2a347a4b776f8, type: 3}
+  m_Name: Weapon_Sniper
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: Sniper
+  category: 0
+  weaponPrefab: {fileID: 7198475117077221984, guid: 2e84a515acb4bfd4293fd5bd68d0dd54, type: 3}
+  damage: 96
+  fireRate: 1.2
+  range: 400
+  fireMode: 0
+  pelletsPerShot: 1
+  spreadAngle: 0
+  magazineSize: 5
+  reloadTime: 2.5
+  ammoItem: {fileID: 11400000, guid: d99a3fc9d77ad19479a53efe28db01bf, type: 2}
+  hitRadius: 0.05
