@@ -574,6 +574,9 @@ namespace LowPolyMapGen.Editor
             }
             city.vehiclePrefabs = vehicles.ToArray();
 
+            city.extractionPointPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/FastMesh/Prefabs/Road/ManholeCover.prefab");
+            city.maxExtractionPoints = 3;
+
             Debug.Log($"[CityMapGen] Bound DOLLHOUSE rooms (Sofas:{city.modularKit.sofas.Length}, Beds:{city.modularKit.beds.Length}, Desks:{city.modularKit.officeDesks.Length}, Plants:{city.modularKit.tallPlants.Length}) + CityBuilder (Vehicles:{vehicles.Count}, Skyscrapers:{skyscrapers.Count}, Trees:{trees.Count})");
         }
 

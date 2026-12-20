@@ -61,6 +61,13 @@ namespace LowPolyMapGen
         [Range(0, 60)] public int zombieCount = 22;
         public float minZombieDistanceFromPlayer = 22f;
 
+        [Header("Extraction Points")]
+        public GameObject extractionPointPrefab;
+        [Range(1, 3)] public int maxExtractionPoints = 3;
+        public float extractionSize = 2.2f;
+        public float minExtractionDistanceFromPlayer = 30f;
+        public float minDistanceBetweenExtractions = 40f;
+
         [Header("Debug & Seed Controls")]
         [Tooltip("F1 toggles Seed HUD, F5 generates a new random city (never conflicts with R).")]
         public bool enableDebugHotkeys = true;
@@ -88,6 +95,7 @@ namespace LowPolyMapGen
         private int _parkCount;
         private int _chestCount;
         private int _zombieSpawnedCount;
+        private int _extractionCount;
         private string _seedInputBuffer = "";
 
         private Material _matAsphalt;
@@ -105,6 +113,9 @@ namespace LowPolyMapGen
         private Material _matLeafGreen;
         private Material _matTrunk;
         private Material _matBarrier;
+        private Material _matManholeIron;
+        private Material _matManholeSteel;
+        private Material _matExtractionGlow;
 
         private void Start()
         {
@@ -197,13 +208,14 @@ namespace LowPolyMapGen
 
             // 8. Spawn LootChests & Zombies
             SpawnLootChests(seed + 101);
+            SpawnExtractionPoints(seed + 303);
             if (Application.isPlaying)
             {
                 if (teleportPlayerOnGenerate) TeleportPlayerToSpawn();
                 SpawnZombies(seed + 202);
             }
 
-            Debug.Log($"[CityMapGen] Organic City ({gridWidth}x{gridDepth}) | Seed: {seed} | Enterable Buildings: {_enterableCount} | Parks: {_parkCount} | Chests: {_chestCount} | Zombies: {_zombieSpawnedCount}");
+            Debug.Log($"[CityMapGen] Organic City ({gridWidth}x{gridDepth}) | Seed: {seed} | Enterable Buildings: {_enterableCount} | Parks: {_parkCount} | Chests: {_chestCount} | Extractions: {_extractionCount} | Zombies: {_zombieSpawnedCount}");
         }
 
         private void CarveOrganicRoadNetwork(System.Random rng)
@@ -928,6 +940,126 @@ namespace LowPolyMapGen
             }
         }
 
+        private void SpawnExtractionPoints(int s)
+        {
+            _extractionCount = 0;
+            if (extractionPointPrefab == null || maxExtractionPoints <= 0 || _roadSpawnLanes.Count == 0)
+                return;
+
+            int targetCount = Mathf.Clamp(maxExtractionPoints, 1, 3);
+
+            System.Random rng = new System.Random(s);
+            List<(Vector3 pos, bool horizontal)> shuffled = new List<(Vector3, bool)>(_roadSpawnLanes);
+            for (int i = shuffled.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (shuffled[i], shuffled[j]) = (shuffled[j], shuffled[i]);
+            }
+
+            Transform root = new GameObject("ExtractionPoints").transform;
+            root.SetParent(_cityRoot, false);
+
+            List<Vector3> placedPositions = new List<Vector3>();
+
+            TryPlaceExtractions(shuffled, root, placedPositions, targetCount, minExtractionDistanceFromPlayer, minDistanceBetweenExtractions, rng);
+
+            if (placedPositions.Count < targetCount)
+            {
+                TryPlaceExtractions(shuffled, root, placedPositions, targetCount, minExtractionDistanceFromPlayer * 0.5f, minDistanceBetweenExtractions * 0.5f, rng);
+            }
+        }
+
+        private void TryPlaceExtractions(
+            List<(Vector3 pos, bool horizontal)> candidates,
+            Transform root,
+            List<Vector3> placedPositions,
+            int targetCount,
+            float minPlayerDist,
+            float minBetweenDist,
+            System.Random rng)
+        {
+            for (int i = 0; i < candidates.Count && placedPositions.Count < targetCount; i++)
+            {
+                Vector3 candidatePos = candidates[i].pos;
+                candidatePos.y = 0.02f;
+
+                if (Vector3.Distance(candidatePos, PlayerSpawnPosition) < minPlayerDist)
+                    continue;
+
+                bool tooCloseToOther = false;
+                for (int k = 0; k < placedPositions.Count; k++)
+                {
+                    if (Vector3.Distance(candidatePos, placedPositions[k]) < minBetweenDist)
+                    {
+                        tooCloseToOther = true;
+                        break;
+                    }
+                }
+                if (tooCloseToOther) continue;
+
+                Vector3 worldCheckPos = root.TransformPoint(candidatePos) + Vector3.up * 1.8f;
+                if (Physics.CheckSphere(worldCheckPos, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+                    continue;
+
+                float yaw = (float)rng.NextDouble() * 360f;
+                int index = placedPositions.Count + 1;
+
+                GameObject container = new GameObject($"ExtractionPoint_{index}");
+                container.transform.SetParent(root, false);
+                container.transform.localPosition = candidatePos;
+
+                GameObject spawned = SpawnAutoScaledModel(
+                    extractionPointPrefab,
+                    container.transform,
+                    Vector3.zero,
+                    yaw,
+                    targetFootprint: extractionSize,
+                    minHeight: 0f,
+                    maxHeight: 1f,
+                    addMeshColliders: false);
+
+                FixManholeMaterials(spawned);
+
+                GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                ring.name = "ExtractionRing";
+                ring.transform.SetParent(container.transform, false);
+                ring.transform.localPosition = new Vector3(0f, -0.005f, 0f);
+                ring.transform.localScale = new Vector3(extractionSize * 1.18f, 0.004f, extractionSize * 1.18f);
+                ring.GetComponent<MeshRenderer>().sharedMaterial = _matExtractionGlow;
+                SafeDestroy(ring.GetComponent<Collider>());
+
+                GameObject lightObj = new GameObject("ExtractionLight");
+                lightObj.transform.SetParent(container.transform, false);
+                lightObj.transform.localPosition = new Vector3(0f, 1.2f, 0f);
+                Light pointLight = lightObj.AddComponent<Light>();
+                pointLight.type = LightType.Point;
+                pointLight.color = new Color(0.2f, 1f, 0.45f);
+                pointLight.range = 6f;
+                pointLight.intensity = 2f;
+
+                SphereCollider trigger = container.AddComponent<SphereCollider>();
+                trigger.isTrigger = true;
+                trigger.center = new Vector3(0f, 1f, 0f);
+                trigger.radius = extractionSize * 0.85f;
+
+                ExtractionPoint extraction = container.AddComponent<ExtractionPoint>();
+                extraction.Initialize($"Extraction #{index}", pointLight);
+
+                placedPositions.Add(candidatePos);
+                _extractionCount++;
+            }
+        }
+
+        private void FixManholeMaterials(GameObject manholeRoot)
+        {
+            if (manholeRoot == null) return;
+            MeshRenderer[] renderers = manholeRoot.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                renderers[i].sharedMaterial = (i % 2 == 0) ? _matManholeSteel : _matManholeIron;
+            }
+        }
+
         private void ApplyGrappleLayer(GameObject obj)
         {
             if (obj != null && _grappleLayer >= 0)
@@ -952,6 +1084,21 @@ namespace LowPolyMapGen
             if (_matLeafGreen == null) _matLeafGreen = MakeMat(shader, new Color(0.24f, 0.56f, 0.26f), 0.06f);
             if (_matTrunk == null) _matTrunk = MakeMat(shader, new Color(0.34f, 0.20f, 0.12f), 0.06f);
             if (_matBarrier == null) _matBarrier = MakeMat(shader, new Color(0.38f, 0.40f, 0.44f), 0.10f);
+            if (_matManholeIron == null)
+            {
+                _matManholeIron = MakeMat(shader, new Color(0.24f, 0.26f, 0.28f), 0.30f);
+                if (_matManholeIron.HasProperty("_Metallic")) _matManholeIron.SetFloat("_Metallic", 0.55f);
+            }
+            if (_matManholeSteel == null)
+            {
+                _matManholeSteel = MakeMat(shader, new Color(0.42f, 0.45f, 0.48f), 0.50f);
+                if (_matManholeSteel.HasProperty("_Metallic")) _matManholeSteel.SetFloat("_Metallic", 0.70f);
+            }
+            if (_matExtractionGlow == null)
+            {
+                Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit") ?? shader;
+                _matExtractionGlow = MakeMat(unlitShader, new Color(0.18f, 0.95f, 0.42f), 0f);
+            }
         }
 
         private static Material MakeMat(Shader shader, Color color, float smoothness)
