@@ -206,6 +206,46 @@
             "id": "cfdbbc4e-2b0e-47b5-b4e4-9edd2a939abe",
             "actions": [
                 {
+                    "name": "EquipmentSlot1",
+                    "type": "Button",
+                    "id": "779b617d-1501-4e40-b808-e01e878b82c4",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "EquipmentSlot2",
+                    "type": "Button",
+                    "id": "fbb2e12f-9da2-4d14-a759-4966951288f1",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "EquipmentSlot3",
+                    "type": "Button",
+                    "id": "6bd252e0-49f3-4d33-a2a4-1b622125335e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "EquipmentSlot4",
+                    "type": "Button",
+                    "id": "17b4b9c3-8983-4171-814a-33791093d7fc",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Fire",
                     "type": "Button",
                     "id": "bf12ab4e-9478-49b9-abd4-6b81f163f105",
@@ -216,29 +256,19 @@
                     "priority": 0
                 },
                 {
-                    "name": "EquipSlot1",
-                    "type": "Button",
-                    "id": "779b617d-1501-4e40-b808-e01e878b82c4",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "EquipSlot2",
-                    "type": "Button",
-                    "id": "fbb2e12f-9da2-4d14-a759-4966951288f1",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "Swing",
                     "type": "Button",
                     "id": "fc9f0942-f97a-4e19-90cf-8736c2c5c89d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Reload",
+                    "type": "Button",
+                    "id": "3924e965-696c-4ac6-bb1d-1bda7d409db7",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -265,7 +295,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "EquipSlot1",
+                    "action": "EquipmentSlot1",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -276,7 +306,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "EquipSlot2",
+                    "action": "EquipmentSlot2",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -288,6 +318,39 @@
                     "processors": "",
                     "groups": "",
                     "action": "Swing",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d7deeb92-f30a-4fb7-ba18-b46ddcbb32c1",
+                    "path": "<Keyboard>/3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "EquipmentSlot3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "bc8cf32e-5ed1-44da-9048-277868728f1b",
+                    "path": "<Keyboard>/4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "EquipmentSlot4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "44ca2ea7-06d8-483d-b5f7-3b258b668012",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Reload",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

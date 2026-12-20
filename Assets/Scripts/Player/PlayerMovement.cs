@@ -21,13 +21,16 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Hook Settings")]
     [SerializeField] private float climbSpeed = 14f;
+    [SerializeField] private float climbAcceleration = 35f;
     [SerializeField] private float descendSpeed = 10f;
     [SerializeField] private float swingSteerForce = 18f;
     [SerializeField] private float maxSwingSpeed = 22f;
     [SerializeField] private float swingDrag = 0.06f;
     [SerializeField] private float pullStopDistance = 2f;
     [SerializeField] private float ledgeHopBoost = 8f;
-    [SerializeField] private float releaseJumpBoost = 6f;
+    [SerializeField] private float releaseJumpBoost = 5f;
+    [SerializeField] private float minHookTimeForJumpBoost = 0.35f;
+    [SerializeField] private float groundHorizontalDrag = 10f;
 
     [Header("Slide Settings")]
     [SerializeField] private float slideSpeed = 15f;
@@ -59,8 +62,13 @@ public class PlayerMovement : MonoBehaviour
     private float slideTimer;
     private float nextSlideTime;
     private Vector3 slideDirection;
+    private bool isHookClimbing;
+    private float hookElapsedTime;
 
     public bool IsSliding => isSliding;
+    public bool IsGrounded => controller != null ? controller.isGrounded : isGrounded;
+    public bool IsHooked => isHooked;
+    public float CurrentSpeed => velocity.magnitude;
 
     private void Awake()
     {
@@ -115,8 +123,14 @@ public class PlayerMovement : MonoBehaviour
         if (isGrounded && velocity.y <= 0f)
         {
             velocity.y = -2f;
-            velocity.x = 0f;
-            velocity.z = 0f;
+            velocity.x = Mathf.Lerp(velocity.x, 0f, groundHorizontalDrag * Time.deltaTime);
+            velocity.z = Mathf.Lerp(velocity.z, 0f, groundHorizontalDrag * Time.deltaTime);
+
+            if (new Vector2(velocity.x, velocity.z).sqrMagnitude < 0.01f)
+            {
+                velocity.x = 0f;
+                velocity.z = 0f;
+            }
         }
     }
 
@@ -173,6 +187,30 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    public bool CanSpendStamina(float amount)
+    {
+        return !isExhausted && currentStamina >= amount;
+    }
+
+    public bool TrySpendStamina(float amount)
+    {
+        if (!CanSpendStamina(amount)) return false;
+
+        currentStamina = Mathf.Max(0f, currentStamina - amount);
+
+        if (currentStamina <= 0f)
+        {
+            isExhausted = true;
+        }
+
+        if (staminaUI != null)
+        {
+            staminaUI.UpdateStaminaText(currentStamina);
+        }
+
+        return true;
+    }
+
     private void MovePlayer()
     {
         float currentSpeed = isCrouching ? crouchSpeed : (isSprinting ? sprintSpeed : moveSpeed);
@@ -184,7 +222,11 @@ public class PlayerMovement : MonoBehaviour
     {
         if (isHooked)
         {
-            velocity.y = Mathf.Max(velocity.y, 0f) + releaseJumpBoost;
+            if (hookElapsedTime >= minHookTimeForJumpBoost)
+            {
+                velocity.y = Mathf.Max(velocity.y, 0f) + releaseJumpBoost;
+            }
+
             StopHook();
             return;
         }
@@ -208,11 +250,19 @@ public class PlayerMovement : MonoBehaviour
         controller.Move(velocity * Time.deltaTime);
     }
 
+    public void SetHookClimbInput(bool climbing)
+    {
+        isHookClimbing = climbing;
+    }
+
     public void StartHook(Vector3 point, float maxDistance)
     {
         isSliding = false;
         isHooked = true;
+        isHookClimbing = false;
+        hookElapsedTime = 0f;
         hookPoint = point;
+
         float dist = Vector3.Distance(transform.position, hookPoint);
         ropeLength = dist;
         targetRopeLength = dist;
@@ -229,24 +279,14 @@ public class PlayerMovement : MonoBehaviour
 
         if (isGrounded && hookPoint.y > transform.position.y + 1.5f)
         {
-            targetRopeLength = Mathf.Max(pullStopDistance + 1f, dist * 0.78f);
-            velocity.y = 7.5f;
-
-            Vector3 flatToAnchor = new Vector3(hookPoint.x - transform.position.x, 0f, hookPoint.z - transform.position.z);
-            if (flatToAnchor.sqrMagnitude > 0.01f && new Vector2(velocity.x, velocity.z).magnitude < sprintSpeed)
-            {
-                Vector3 boost = flatToAnchor.normalized * sprintSpeed;
-                velocity.x = boost.x;
-                velocity.z = boost.z;
-            }
+            targetRopeLength = Mathf.Max(pullStopDistance + 1f, dist * 0.82f);
+            velocity.y = 5.5f;
         }
         else if (!isGrounded)
         {
-            if (velocity.y < 0f)
-                velocity.y = 0f;
-
-            if (hookPoint.y > transform.position.y + 1f)
-                targetRopeLength = Mathf.Max(pullStopDistance + 1f, dist * 0.88f);
+            // Soften extreme fall speed without granting free upward lift
+            if (velocity.y < -8f)
+                velocity.y = -8f;
         }
     }
 
@@ -255,17 +295,21 @@ public class PlayerMovement : MonoBehaviour
         if (!isHooked) return;
 
         isHooked = false;
+        isHookClimbing = false;
         OnHookEnd?.Invoke();
     }
 
     private void HandleHookMovement()
     {
+        hookElapsedTime += Time.deltaTime;
         moveInput = inputActions.Movement.Moving.ReadValue<Vector2>();
+        bool isDescending = inputActions.Movement.Crouch.IsPressed();
 
         Vector3 toAnchor = hookPoint - transform.position;
         float currentDist = toAnchor.magnitude;
 
-        if (moveInput.y > 0.1f)
+        // Left Mouse Hold -> Smooth accelerated climb toward anchor
+        if (isHookClimbing)
         {
             if (currentDist <= pullStopDistance)
             {
@@ -283,11 +327,14 @@ public class PlayerMovement : MonoBehaviour
             }
 
             Vector3 dir = toAnchor / currentDist;
-            velocity = dir * climbSpeed;
+            Vector3 desiredVelocity = dir * climbSpeed;
+            velocity = Vector3.MoveTowards(velocity, desiredVelocity, climbAcceleration * Time.deltaTime);
 
-            if (Mathf.Abs(moveInput.x) > 0.01f && transform.position.y < hookPoint.y - 1f)
+            // Allow slight WASD air steering while climbing
+            Vector3 steerDir = (transform.right * moveInput.x) + (transform.forward * moveInput.y);
+            if (steerDir.sqrMagnitude > 0.01f && transform.position.y < hookPoint.y - 1f)
             {
-                velocity += transform.right * (moveInput.x * swingSteerForce * 0.4f);
+                velocity += steerDir.normalized * (swingSteerForce * 0.35f * Time.deltaTime);
             }
 
             controller.Move(velocity * Time.deltaTime);
@@ -296,7 +343,8 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (moveInput.y < -0.1f)
+        // Left Ctrl Hold -> Descend (extend rope length)
+        if (isDescending)
         {
             ropeLength = Mathf.Min(maxRopeLength, ropeLength + descendSpeed * Time.deltaTime);
             targetRopeLength = ropeLength;
@@ -306,9 +354,11 @@ public class PlayerMovement : MonoBehaviour
             ropeLength = Mathf.MoveTowards(ropeLength, targetRopeLength, climbSpeed * Time.deltaTime);
         }
 
-        if (Mathf.Abs(moveInput.x) > 0.01f && transform.position.y < hookPoint.y - 1f)
+        // WASD -> 4-directional swing steering
+        Vector3 swingInput = (transform.right * moveInput.x) + (transform.forward * moveInput.y);
+        if (swingInput.sqrMagnitude > 0.01f && transform.position.y < hookPoint.y - 0.5f)
         {
-            velocity += transform.right * moveInput.x * swingSteerForce * Time.deltaTime;
+            velocity += swingInput.normalized * (swingSteerForce * Time.deltaTime);
         }
 
         velocity.y += gravity * Time.deltaTime;
