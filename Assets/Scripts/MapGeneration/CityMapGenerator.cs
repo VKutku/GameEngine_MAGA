@@ -28,7 +28,7 @@ namespace LowPolyMapGen
         [Header("Organic City Grid")]
         [Range(9, 15)] public int gridWidth = 11;
         [Range(9, 15)] public int gridDepth = 11;
-        public float tileSize = 14f;
+        public float tileSize = 16f;
         [Tooltip("If OFF, 100% of buildings are enterable (1-4 stories with DOLLHOUSE interiors). Turn ON to also mix in closed exterior-only CityBuilder buildings at human scale.")]
         public bool includeExteriorOnlyBuildings = false;
         [Range(0.10f, 0.35f)] public float parkParcelChance = 0.18f;
@@ -157,6 +157,7 @@ namespace LowPolyMapGen
 
         public void GenerateCity(int newSeed)
         {
+            if (tileSize < 16f) tileSize = 16f;
             seed = newSeed;
             _seedInputBuffer = seed.ToString();
             _grappleLayer = LayerMask.NameToLayer(grappleableLayerName);
@@ -473,44 +474,38 @@ namespace LowPolyMapGen
                     continue;
                 }
 
-                // Populate building parcels tightly & organically
+                // Populate building parcels with guaranteed >= 4m walkable alleys & clear doorways!
                 if (p.w == 2 && p.d == 2)
                 {
-                    // 2x2 parcel (28m x 28m): 3 varied enterable row-buildings + small pocket courtyard with autumn tree!
-                    Vector3[] slots =
-                    {
-                        new Vector3(-6.2f, sidewalkH, -6.2f),
-                        new Vector3(6.2f, sidewalkH, -6.2f),
-                        new Vector3(-6.2f, sidewalkH, 6.2f)
-                    };
-                    for (int s = 0; s < slots.Length; s++)
-                    {
-                        BuildingArchetype arch = PickRandomArchetype(rng);
-                        int stories = PickStoriesForArchetype(arch, rng);
-                        float yaw = (s < 2) ? 0f : 180f;
-                        CityBuildingBuilder.BuildEnterableBuilding(
-                            $"Building_{s}", center + slots[s], yaw, 2, 3, stories,
-                            arch, modularKit, rng, parcelRoot, _grappleLayer, _lootAnchors);
-                        _interiorSpawnHints.Add(center + slots[s] + Vector3.up * 0.5f);
-                        _enterableCount++;
-                    }
-                    // Cozy corner courtyard with pergola or autumn tree
-                    BuildStylizedAutumnTree(parcelRoot, new Vector3(6.5f, sidewalkH, 6.5f), 1.3f, rng);
-                    BuildWoodenPergola(parcelRoot, new Vector3(5.5f, sidewalkH, 3.2f), 0f);
+                    // 2x2 parcel (32m x 32m): 3 spaced enterable buildings (2 Narrow + 1 Wide) + open corner courtyard
+                    // Slot A (-8.5, -8.0): 8x12 -> X[-12.5..-4.5], Z[-14..-2]
+                    // Slot B (+7.5, -8.0): 12x12 -> X[+1.5..+13.5], Z[-14..-2]  (6m alley from A!)
+                    // Slot C (-8.5, +8.0): 8x12 -> X[-12.5..-4.5], Z[+2..+14]   (4m courtyard behind A!)
+                    PlaceRowBuilding(parcelRoot, center + new Vector3(-8.5f, sidewalkH, -8.0f), 0f, 2, 3, rng);
+                    PlaceRowBuilding(parcelRoot, center + new Vector3(7.5f, sidewalkH, -8.0f), 0f, 3, 3, rng);
+                    PlaceRowBuilding(parcelRoot, center + new Vector3(-8.5f, sidewalkH, 8.0f), 180f, 2, 3, rng);
+
+                    // Open NE courtyard with autumn tree & wooden pergola
+                    BuildStylizedAutumnTree(parcelRoot, new Vector3(9.5f, sidewalkH, 9.5f), 1.3f, rng);
+                    BuildWoodenPergola(parcelRoot, new Vector3(6.5f, sidewalkH, 5.5f), 0f);
                 }
                 else if (p.w == 2 && p.d == 1)
                 {
-                    // 2x1 row block (28m x 14m): Two vibrant tightly-packed buildings side-by-side facing the street!
-                    float rowYaw = IsRoad(p.x, p.z - 1) ? 0f : (IsRoad(p.x, p.z + 1) ? 180f : streetFacingYaw);
-                    PlaceRowBuilding(parcelRoot, center + new Vector3(-6.4f, sidewalkH, 0f), rowYaw, 2, 3, rng);
-                    PlaceRowBuilding(parcelRoot, center + new Vector3(6.4f, sidewalkH, 0f), rowYaw, 3, 3, rng);
+                    // 2x1 row block (32m x 16m): ALWAYS face South (0) or North (180) so doors NEVER face each other!
+                    float rowYaw = IsRoad(p.x, p.z - 1) || IsRoad(p.x + 1, p.z - 1)
+                        ? 0f
+                        : (IsRoad(p.x, p.z + 1) || IsRoad(p.x + 1, p.z + 1) ? 180f : (rng.NextDouble() < 0.5 ? 0f : 180f));
+                    PlaceRowBuilding(parcelRoot, center + new Vector3(-9.5f, sidewalkH, 0f), rowYaw, 2, 3, rng);
+                    PlaceRowBuilding(parcelRoot, center + new Vector3(7.5f, sidewalkH, 0f), rowYaw, 3, 3, rng);
                 }
                 else if (p.w == 1 && p.d == 2)
                 {
-                    // 1x2 row block (14m x 28m): Two vibrant buildings along the N-S avenue!
-                    float rowYaw = IsRoad(p.x - 1, p.z) ? 90f : (IsRoad(p.x + 1, p.z) ? -90f : streetFacingYaw);
-                    PlaceRowBuilding(parcelRoot, center + new Vector3(0f, sidewalkH, -6.4f), rowYaw, 2, 3, rng);
-                    PlaceRowBuilding(parcelRoot, center + new Vector3(0f, sidewalkH, 6.4f), rowYaw, 3, 3, rng);
+                    // 1x2 row block (16m x 32m): ALWAYS face West (90) or East (-90) so doors NEVER face each other!
+                    float rowYaw = IsRoad(p.x - 1, p.z) || IsRoad(p.x - 1, p.z + 1)
+                        ? 90f
+                        : (IsRoad(p.x + 1, p.z) || IsRoad(p.x + 1, p.z + 1) ? -90f : (rng.NextDouble() < 0.5 ? 90f : -90f));
+                    PlaceRowBuilding(parcelRoot, center + new Vector3(0f, sidewalkH, -9.5f), rowYaw, 2, 3, rng);
+                    PlaceRowBuilding(parcelRoot, center + new Vector3(0f, sidewalkH, 7.5f), rowYaw, 3, 3, rng);
                 }
                 else
                 {
