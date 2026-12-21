@@ -28,3 +28,10 @@ MonoBehaviour:
   recoilKickUp: 10
   recoilReturnSpeed: 15
   hitRadius: 0.05
+  attackClip: {fileID: 8300000, guid: cbd370084c0145e47841268fadcfd4fa, type: 3}
+  reloadClip: {fileID: 8300000, guid: 74dd37c70f8127f429ad65795269dffa, type: 3}
+  emptyClip: {fileID: 8300000, guid: b7ff6ef5b7eae3e4f9837753781954f8, type: 3}
+  hitClip: {fileID: 0}
+  equipClip: {fileID: 8300000, guid: 70cb7379facdd824880ba80ec6203865, type: 3}
+  attackVolume: 0.85
+  secondaryVolume: 0.7

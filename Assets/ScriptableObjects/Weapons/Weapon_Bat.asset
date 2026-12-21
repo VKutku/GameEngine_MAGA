@@ -24,4 +24,14 @@ MonoBehaviour:
   magazineSize: 1
   reloadTime: 0.1
   ammoItem: {fileID: 0}
+  recoilKickBack: 0.06
+  recoilKickUp: 5
+  recoilReturnSpeed: 12
   hitRadius: 0.4
+  attackClip: {fileID: 8300000, guid: ad5e905c2b409c14a98dac9b9f2b5f15, type: 3}
+  reloadClip: {fileID: 0}
+  emptyClip: {fileID: 0}
+  hitClip: {fileID: 8300000, guid: 586ff1dc991386946812eb7af8a2dfc3, type: 3}
+  equipClip: {fileID: 8300000, guid: 70cb7379facdd824880ba80ec6203865, type: 3}
+  attackVolume: 0.85
+  secondaryVolume: 0.7

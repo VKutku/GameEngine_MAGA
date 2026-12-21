@@ -31,6 +31,8 @@ public class ZombieHealth : MonoBehaviour
     public event Action<float> OnMoveSpeedChanged;
     public event Action OnStartedCrawling;
     public event Action OnDied;
+    public event Action OnDamaged;
+    public event Action OnLimbSevered;
 
     private void Awake()
     {
@@ -104,6 +106,12 @@ public class ZombieHealth : MonoBehaviour
 
     public void SpawnBloodEffect(Vector3 hitPoint, Vector3 hitNormal, bool isLimbSevered = false)
     {
+        if (isLimbSevered)
+            OnLimbSevered?.Invoke();
+            
+        else
+            OnDamaged?.Invoke();
+
         if (bloodVfxPrefab == null) return;
 
         Quaternion rot = hitNormal.sqrMagnitude > 0.001f

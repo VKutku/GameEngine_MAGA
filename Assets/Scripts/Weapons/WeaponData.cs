@@ -42,6 +42,15 @@ public class WeaponData : ScriptableObject
     [Header("Melee Settings (Close Range)")]
     [SerializeField, Min(0.05f)] private float hitRadius = 0.35f;
 
+    [Header("Audio Settings")]
+    [SerializeField] private AudioClip attackClip;
+    [SerializeField] private AudioClip reloadClip;
+    [SerializeField] private AudioClip emptyClip;
+    [SerializeField] private AudioClip hitClip;
+    [SerializeField] private AudioClip equipClip;
+    [SerializeField, Range(0f, 1f)] private float attackVolume = 0.85f;
+    [SerializeField, Range(0f, 1f)] private float secondaryVolume = 0.7f;
+
     public string WeaponName => weaponName;
     public WeaponCategory Category => category;
     public GameObject WeaponPrefab => weaponPrefab;
@@ -62,4 +71,12 @@ public class WeaponData : ScriptableObject
     public float RecoilReturnSpeed => recoilReturnSpeed;
 
     public float HitRadius => hitRadius;
+
+    public AudioClip AttackClip => attackClip;
+    public AudioClip ReloadClip => reloadClip;
+    public AudioClip EmptyClip => emptyClip;
+    public AudioClip HitClip => hitClip;
+    public AudioClip EquipClip => equipClip;
+    public float AttackVolume => attackVolume;
+    public float SecondaryVolume => secondaryVolume;
 }

@@ -34,7 +34,12 @@ public class GrapplingHook : MonoBehaviour
     [SerializeField] private float maxGrappleFOV = 70f;
     [SerializeField] private float fovLerpSpeed = 8f;
 
+    [Header("Audio Settings")]
+    [SerializeField] private AudioClip grappleLaunchClip;
+    [SerializeField, Range(0f, 1f)] private float launchVolume = 0.8f;
+
     private LineRenderer lineRenderer;
+    private AudioSource audioSource;
     private Coroutine launchRoutine;
     private Vector3 hookPoint;
     private bool isLaunching;
@@ -58,6 +63,14 @@ public class GrapplingHook : MonoBehaviour
 
         if (playerMovement == null)
             playerMovement = GetComponentInParent<PlayerMovement>();
+
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
     }
 
     private void OnEnable()
@@ -161,6 +174,11 @@ public class GrapplingHook : MonoBehaviour
         {
             airGrapplesUsed++;
         }
+        if (grappleLaunchClip != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(grappleLaunchClip, launchVolume);
+        }
+
         launchRoutine = StartCoroutine(LaunchHookRoutine(hit.point));
     }
 
