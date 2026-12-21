@@ -360,6 +360,16 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Flashlight"",
+                    ""type"": ""Button"",
+                    ""id"": ""e84b7a91-4d2c-4f63-9c12-7a85b3d91e40"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -439,6 +449,17 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
                     ""action"": ""Reload"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b71c5f20-8e34-4b11-a9d4-6c30f2e81b55"",
+                    ""path"": ""<Keyboard>/f"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Flashlight"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -463,6 +484,7 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         m_Action_Fire = m_Action.FindAction("Fire", throwIfNotFound: true);
         m_Action_Swing = m_Action.FindAction("Swing", throwIfNotFound: true);
         m_Action_Reload = m_Action.FindAction("Reload", throwIfNotFound: true);
+        m_Action_Flashlight = m_Action.FindAction("Flashlight", throwIfNotFound: true);
     }
 
     ~@MovementSystem()
@@ -713,6 +735,7 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
     private readonly InputAction m_Action_Fire;
     private readonly InputAction m_Action_Swing;
     private readonly InputAction m_Action_Reload;
+    private readonly InputAction m_Action_Flashlight;
     /// <summary>
     /// Provides access to input actions defined in input action map "Action".
     /// </summary>
@@ -752,6 +775,10 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Action/Reload".
         /// </summary>
         public InputAction @Reload => m_Wrapper.m_Action_Reload;
+        /// <summary>
+        /// Provides access to the underlying input action "Action/Flashlight".
+        /// </summary>
+        public InputAction @Flashlight => m_Wrapper.m_Action_Flashlight;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -799,6 +826,9 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
             @Reload.started += instance.OnReload;
             @Reload.performed += instance.OnReload;
             @Reload.canceled += instance.OnReload;
+            @Flashlight.started += instance.OnFlashlight;
+            @Flashlight.performed += instance.OnFlashlight;
+            @Flashlight.canceled += instance.OnFlashlight;
         }
 
         /// <summary>
@@ -831,6 +861,9 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
             @Reload.started -= instance.OnReload;
             @Reload.performed -= instance.OnReload;
             @Reload.canceled -= instance.OnReload;
+            @Flashlight.started -= instance.OnFlashlight;
+            @Flashlight.performed -= instance.OnFlashlight;
+            @Flashlight.canceled -= instance.OnFlashlight;
         }
 
         /// <summary>
@@ -977,5 +1010,12 @@ public partial class @MovementSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnReload(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Flashlight" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnFlashlight(InputAction.CallbackContext context);
     }
 }

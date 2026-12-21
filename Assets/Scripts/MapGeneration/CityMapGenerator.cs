@@ -667,6 +667,19 @@ namespace LowPolyMapGen
             CreateBox(lamp, "Pole", new Vector3(0f, 3.6f, 0f), new Vector3(0.24f, 7.2f, 0.24f), _matPoleDark);
             CreateBox(lamp, "Arm", new Vector3(0f, 7.05f, 0.95f), new Vector3(0.20f, 0.20f, 2.0f), _matPoleDark);
             CreateBox(lamp, "LampHead", new Vector3(0f, 6.92f, 1.85f), new Vector3(0.45f, 0.16f, 0.68f), _matLampGlow);
+            GameObject lightObj = new GameObject("LampLight");
+            lightObj.transform.SetParent(lamp, false);
+            lightObj.transform.localPosition = new Vector3(0f, 6.75f, 1.85f);
+            lightObj.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+            Light spot = lightObj.AddComponent<Light>();
+            spot.type = LightType.Spot;
+            spot.color = new Color(1.0f, 0.82f, 0.5f);
+            spot.intensity = 22f;
+            spot.range = 16f;
+            spot.spotAngle = 105f;
+            spot.shadows = LightShadows.None;
+            
             MarkNavMeshNotWalkable(lamp.gameObject);
             ApplyGrappleLayer(lamp.gameObject);
         }
@@ -1133,7 +1146,15 @@ namespace LowPolyMapGen
             if (_matFountainWater == null) _matFountainWater = MakeMat(shader, new Color(0.18f, 0.72f, 0.92f), 0.75f);
             if (_matPergolaWood == null) _matPergolaWood = MakeMat(shader, new Color(0.64f, 0.36f, 0.18f), 0.08f);
             if (_matPoleDark == null) _matPoleDark = MakeMat(shader, new Color(0.32f, 0.35f, 0.38f), 0.20f);
-            if (_matLampGlow == null) _matLampGlow = MakeMat(shader, new Color(1.0f, 0.92f, 0.65f), 0.25f);
+            if (_matLampGlow == null)
+            {
+                _matLampGlow = MakeMat(shader, new Color(1.0f, 0.92f, 0.65f), 0.25f);
+                _matLampGlow.EnableKeyword("_EMISSION");
+                if (_matLampGlow.HasProperty("_EmissionColor"))
+                {
+                    _matLampGlow.SetColor("_EmissionColor", new Color(1.0f, 0.85f, 0.45f) * 3.5f);
+                }
+            }
             if (_matAutumnOrange == null) _matAutumnOrange = MakeMat(shader, new Color(0.86f, 0.44f, 0.14f), 0.06f);
             if (_matAutumnRed == null) _matAutumnRed = MakeMat(shader, new Color(0.76f, 0.24f, 0.14f), 0.06f);
             if (_matAutumnGold == null) _matAutumnGold = MakeMat(shader, new Color(0.92f, 0.66f, 0.18f), 0.06f);
