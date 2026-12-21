@@ -37,12 +37,21 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float slideEndSpeed = 4f;
     [SerializeField] private float slideDuration = 0.7f;
     [SerializeField] private float slideCooldown = 0.8f;
+
+    [Header("Fall Damage Settings")]
+    [SerializeField] private bool enableFallDamage = true;
+    [SerializeField, Min(1f)] private float minFallDamageHeight = 6f;
+    [SerializeField, Min(0f)] private float fallDamagePerMeter = 8f;
+    [SerializeField, Min(1f)] private float maxFallDamage = 100f;
     
     private bool isExhausted = false;
 
     private CharacterController controller;
     private MovementSystem inputActions;
     private StaminaUI staminaUI;
+    private PlayerHealth playerHealth;
+    private bool wasGrounded = true;
+    private float fallPeakY;
 
     private Vector2 moveInput;
     private Vector3 moveDirection;
@@ -85,13 +94,21 @@ public class PlayerMovement : MonoBehaviour
     public bool IsHooked => isHooked;
     public float CurrentSpeed => velocity.magnitude;
 
+    public void ResetFallTracking()
+    {
+        wasGrounded = true;
+        fallPeakY = transform.position.y;
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
         staminaUI = GetComponent<StaminaUI>();
+        playerHealth = GetComponent<PlayerHealth>();
         inputActions = new MovementSystem();
         
         currentStamina = maxStamina;
+        fallPeakY = transform.position.y;
     }
 
     private void OnEnable()
@@ -112,6 +129,8 @@ public class PlayerMovement : MonoBehaviour
     {
         if (isHooked)
         {
+            fallPeakY = transform.position.y;
+            wasGrounded = false;
             HandleHookMovement();
             return;
         }
@@ -134,6 +153,29 @@ public class PlayerMovement : MonoBehaviour
     private void CheckGround()
     {
         isGrounded = controller.isGrounded;
+
+        if (!isGrounded)
+        {
+            if (wasGrounded)
+                fallPeakY = transform.position.y;
+            else if (transform.position.y > fallPeakY)
+                fallPeakY = transform.position.y;
+        }
+        else if (!wasGrounded)
+        {
+            if (enableFallDamage && playerHealth != null)
+            {
+                float fallDistance = fallPeakY - transform.position.y;
+                if (fallDistance > minFallDamageHeight)
+                {
+                    float damage = Mathf.Min(maxFallDamage, (fallDistance - minFallDamageHeight) * fallDamagePerMeter);
+                    playerHealth.TakeDamage(Mathf.Round(damage));
+                }
+            }
+            fallPeakY = transform.position.y;
+        }
+
+        wasGrounded = isGrounded;
 
         if (isGrounded && velocity.y <= 0f)
         {

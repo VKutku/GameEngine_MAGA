@@ -887,6 +887,9 @@ namespace LowPolyMapGen
                 target.rotation = _spawnPointMarker.rotation;
 
             if (cc != null) cc.enabled = true;
+
+            PlayerMovement pm = target.GetComponent<PlayerMovement>();
+            if (pm != null) pm.ResetFallTracking();
         }
 
         private void SpawnLootChests(int s)

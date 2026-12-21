@@ -27,6 +27,7 @@ public class PlayerInventoryUI : MonoBehaviour
     private LootChest openChest;
     private bool isOpen;
     private bool isTimeUpShown;
+    private int relockCursorFrames;
 
     private Canvas uiCanvas;
     private GameObject backdrop;
@@ -201,6 +202,21 @@ public class PlayerInventoryUI : MonoBehaviour
 
         if (!isOpen && playerMovement != null)
             UpdateStaminaBar();
+
+        if (!isOpen && !isTimeUpShown)
+        {
+            if (relockCursorFrames > 0)
+            {
+                relockCursorFrames--;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+        }
     }
 
     public void SetChestPrompt(LootChest nearbyChest, Key interactKey)
@@ -259,6 +275,9 @@ public class PlayerInventoryUI : MonoBehaviour
 
         Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = open;
+        relockCursorFrames = open ? 0 : 2;
+        if (!open && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
     }
 
     private void HandleTimerUpdated(float remaining) => RefreshTimer();
