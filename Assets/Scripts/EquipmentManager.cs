@@ -26,8 +26,67 @@ public class EquipmentManager : MonoBehaviour
     private GameObject pistolInstance;
     private GameObject meleeInstance;
 
+    private WeaponData rifleData;
+    private WeaponData pistolData;
+    private WeaponData meleeData;
+
     public int CurrentSlot => currentSlot;
     public event Action<int, GameObject> OnSlotChanged;
+    public event Action OnLoadoutChanged;
+
+    public WeaponData GetSlotWeaponData(int slot)
+    {
+        return slot switch
+        {
+            1 => rifleData,
+            2 => pistolData,
+            3 => meleeData,
+            _ => null
+        };
+    }
+
+    public bool HasSlotItem(int slot) => GetSlotObject(slot) != null;
+
+    public GameObject GetActiveSlotObject() => GetSlotObject(currentSlot);
+
+    public int GetSlotForWeapon(WeaponData data) => data != null ? GetSlotForCategory(data.Category) : 0;
+
+    public WeaponData UnequipSlot(int slot)
+    {
+        if (slot < 1 || slot > 3) return null;
+
+        WeaponData removedData = GetSlotWeaponData(slot);
+        GameObject oldObj = GetSlotObject(slot);
+        if (oldObj != null) Destroy(oldObj);
+
+        SetSlotObject(slot, null);
+        if (slot == 1) rifleData = null;
+        else if (slot == 2) pistolData = null;
+        else if (slot == 3) meleeData = null;
+
+        if (currentSlot == slot)
+        {
+            currentSlot = 0;
+            OnSlotChanged?.Invoke(0, null);
+        }
+
+        OnLoadoutChanged?.Invoke();
+        return removedData;
+    }
+
+    public string GetSlotName(int slot)
+    {
+        return slot switch
+        {
+            1 => rifleData != null ? rifleData.WeaponName : (rifleInstance != null ? rifleInstance.name : string.Empty),
+            2 => pistolData != null ? pistolData.WeaponName : (pistolInstance != null ? pistolInstance.name : string.Empty),
+            3 => meleeData != null ? meleeData.WeaponName : (meleeInstance != null ? meleeInstance.name : string.Empty),
+            4 => gadgetObject != null ? "Grappling Hook" : string.Empty,
+            _ => string.Empty
+        };
+    }
+
+    public void RestoreActiveEquipment() => ApplyEquipmentState();
 
     private void Awake()
     {
@@ -94,6 +153,9 @@ public class EquipmentManager : MonoBehaviour
         GameObject newInstance = Instantiate(weaponData.WeaponPrefab, weaponHolder, false);
         newInstance.name = weaponData.WeaponName;
         SetSlotObject(targetSlot, newInstance);
+        if (targetSlot == 1) rifleData = weaponData;
+        else if (targetSlot == 2) pistolData = weaponData;
+        else if (targetSlot == 3) meleeData = weaponData;
 
         bool shouldBeActive = (currentSlot == targetSlot);
         newInstance.SetActive(shouldBeActive);
@@ -103,6 +165,7 @@ public class EquipmentManager : MonoBehaviour
             OnSlotChanged?.Invoke(currentSlot, newInstance);
         }
 
+        OnLoadoutChanged?.Invoke();
         Debug.Log($"[EQUIPMENT] Loadout slot {targetSlot} set to: {weaponData.WeaponName}");
     }
 

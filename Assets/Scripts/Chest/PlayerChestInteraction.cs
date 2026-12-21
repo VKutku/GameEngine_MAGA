@@ -4,141 +4,145 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInventory))]
 public class PlayerChestInteraction : MonoBehaviour
 {
-    [SerializeField, Min(0.1f)] private float interactionDistance = 3f;
+    [SerializeField, Min(0.1f)] private float interactionDistance = 3.2f;
+    [SerializeField, Range(0f, 1f)] private float minLookDot = 0.72f;
+    [SerializeField, Min(0.1f)] private float maxHeightDifference = 1.8f;
     [SerializeField] private Key interactKey = Key.E;
 
-    private PlayerInventory inventory;
+    private PlayerInventoryUI inventoryUI;
+    private Camera playerCamera;
     private LootChest[] chests;
     private LootChest nearbyChest;
-    private LootChest openChest;
-    private int selectedIndex;
-    private string message = "";
+    private int rayMask = ~0;
 
     private void Awake()
     {
-        inventory = GetComponent<PlayerInventory>();
+        inventoryUI = GetComponent<PlayerInventoryUI>();
+        if (inventoryUI == null)
+            inventoryUI = gameObject.AddComponent<PlayerInventoryUI>();
+
+        playerCamera = GetComponentInChildren<Camera>();
+        int playerLayer = LayerMask.NameToLayer("Player");
+        if (playerLayer >= 0) rayMask &= ~(1 << playerLayer);
+        int ignoreRaycast = LayerMask.NameToLayer("Ignore Raycast");
+        if (ignoreRaycast >= 0) rayMask &= ~(1 << ignoreRaycast);
     }
 
     private void Start()
     {
-        chests = FindObjectsByType<LootChest>();
+        if (playerCamera == null)
+            playerCamera = Camera.main;
+        RefreshChests();
+    }
+
+    public void RefreshChests()
+    {
+        if (inventoryUI != null && inventoryUI.OpenChestRef != null)
+            inventoryUI.CloseAll();
+
+        chests = FindObjectsByType<LootChest>(FindObjectsSortMode.None);
     }
 
     private void Update()
     {
-        nearbyChest = FindNearestChest();
+        if (inventoryUI == null)
+            return;
 
-        if (openChest != null && openChest != nearbyChest)
-            CloseChest();
+        if (inventoryUI.OpenChestRef != null)
+        {
+            float distSq = (inventoryUI.OpenChestRef.transform.position - transform.position).sqrMagnitude;
+            float maxDist = interactionDistance + 0.8f;
+            if (distSq > maxDist * maxDist)
+                inventoryUI.CloseAll();
+        }
+
+        nearbyChest = inventoryUI.OpenChestRef != null ? inventoryUI.OpenChestRef : FindVisibleChest();
+        inventoryUI.SetChestPrompt(nearbyChest, interactKey);
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || nearbyChest == null)
+        if (keyboard == null)
             return;
-
-        if (openChest == null)
-        {
-            if (keyboard[interactKey].wasPressedThisFrame)
-            {
-                nearbyChest.Open();
-                openChest = nearbyChest;
-                selectedIndex = 0;
-                message = "";
-            }
-
-            return;
-        }
-
-        if (keyboard.escapeKey.wasPressedThisFrame)
-        {
-            CloseChest();
-            return;
-        }
-
-        int count = openChest.Contents.Count;
-        if (count == 0)
-            return;
-
-        if (keyboard.upArrowKey.wasPressedThisFrame)
-            selectedIndex = (selectedIndex + count - 1) % count;
-
-        if (keyboard.downArrowKey.wasPressedThisFrame)
-            selectedIndex = (selectedIndex + 1) % count;
 
         if (keyboard[interactKey].wasPressedThisFrame)
-            TakeSelectedItem();
+        {
+            if (inventoryUI.OpenChestRef != null)
+            {
+                inventoryUI.CloseAll();
+            }
+            else if (!inventoryUI.IsOpen && nearbyChest != null)
+            {
+                inventoryUI.OpenChest(nearbyChest);
+            }
+        }
     }
 
-    private LootChest FindNearestChest()
+    private LootChest FindVisibleChest()
     {
-        LootChest nearest = null;
-        float bestDistance = interactionDistance * interactionDistance;
+        if (playerCamera == null)
+            playerCamera = Camera.main;
+        if (playerCamera == null)
+            return null;
 
-        foreach (LootChest chest in chests)
+        Vector3 camPos = playerCamera.transform.position;
+        Vector3 camForward = playerCamera.transform.forward;
+
+        if (Physics.Raycast(camPos, camForward, out RaycastHit directHit, interactionDistance, rayMask, QueryTriggerInteraction.Collide))
         {
+            LootChest directChest = directHit.collider.GetComponentInParent<LootChest>();
+            if (directChest != null && directChest.isActiveAndEnabled)
+                return directChest;
+        }
+
+        if (chests == null || chests.Length == 0)
+            return null;
+
+        LootChest bestChest = null;
+        float bestScore = -1f;
+
+        for (int i = 0; i < chests.Length; i++)
+        {
+            LootChest chest = chests[i];
             if (chest == null || !chest.isActiveAndEnabled)
                 continue;
 
-            float distance = (chest.transform.position - transform.position).sqrMagnitude;
-            if (distance > bestDistance)
+            if (Mathf.Abs(chest.transform.position.y - transform.position.y) > maxHeightDifference)
                 continue;
 
-            nearest = chest;
-            bestDistance = distance;
-        }
+            Vector3 targetPoint = GetChestAimPoint(chest);
+            Vector3 toChest = targetPoint - camPos;
+            float dist = toChest.magnitude;
+            if (dist > interactionDistance || dist < 0.05f)
+                continue;
 
-        return nearest;
-    }
+            Vector3 dir = toChest / dist;
+            float dot = Vector3.Dot(camForward, dir);
+            if (dot < minLookDot)
+                continue;
 
-    private void TakeSelectedItem()
-    {
-        string itemName = openChest.Contents[selectedIndex].item.ItemName;
-        int taken = openChest.Take(selectedIndex, inventory);
+            if (!HasLineOfSight(camPos, dir, dist, chest))
+                continue;
 
-        message = taken > 0 ? $"Picked up {itemName} x {taken}." : "Inventory is full.";
-        selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, openChest.Contents.Count - 1));
-    }
-
-    private void CloseChest()
-    {
-        openChest = null;
-        selectedIndex = 0;
-        message = "";
-    }
-
-    private void OnGUI()
-    {
-        if (nearbyChest == null)
-            return;
-
-        GUILayout.BeginArea(new Rect(20, 20, 320, Screen.height - 40), GUI.skin.box);
-
-        if (openChest == null)
-        {
-            GUILayout.Label($"{interactKey} — Open chest");
-        }
-        else
-        {
-            GUILayout.Label("Chest");
-
-            if (openChest.Contents.Count == 0)
-                GUILayout.Label("The chest is empty.");
-
-            for (int i = 0; i < openChest.Contents.Count; i++)
+            if (dot > bestScore)
             {
-                PlayerInventory.Slot slot = openChest.Contents[i];
-                string marker = i == selectedIndex ? "> " : "   ";
-                GUILayout.Label($"{marker}{slot.item.ItemName} × {slot.amount}");
+                bestScore = dot;
+                bestChest = chest;
             }
-
-            if (openChest.Contents.Count > 0)
-                GUILayout.Label($"↑ ↓ Select    {interactKey} — Take");
-
-            GUILayout.Label("Esc — Close");
-
-            if (message.Length > 0)
-                GUILayout.Label(message);
         }
 
-        GUILayout.EndArea();
+        return bestChest;
+    }
+
+    private static Vector3 GetChestAimPoint(LootChest chest)
+    {
+        Collider col = chest.GetComponentInChildren<Collider>();
+        return col != null ? col.bounds.center : chest.transform.position + Vector3.up * 0.4f;
+    }
+
+    private bool HasLineOfSight(Vector3 origin, Vector3 dir, float distance, LootChest targetChest)
+    {
+        if (!Physics.Raycast(origin, dir, out RaycastHit hit, distance, rayMask, QueryTriggerInteraction.Ignore))
+            return true;
+
+        return hit.collider.GetComponentInParent<LootChest>() == targetChest;
     }
 }

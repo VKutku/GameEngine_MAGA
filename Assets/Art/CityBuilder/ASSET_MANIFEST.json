@@ -1,0 +1,1844 @@
+{
+  "schema": 2,
+  "pack_title": "Low Poly City Builder Pack",
+  "builder_version": "1.6-CITY-ARCH-WALLS",
+  "catalog_document": "items.csv",
+  "catalog_sha256": "db87b1c5f44e0fcd7869edb433b1f7413a50268b6afa3912a0c14a5fa0c38437",
+  "pack_name": "FREE_VERSION_65_MODELS",
+  "edition": "free",
+  "author": "dglopez",
+  "copyright": "Copyright (c) 2026 dglopez. All rights reserved.",
+  "created_utc": "2026-11-13T22:51:36+00:00",
+  "asset_count": 65,
+  "assets": [
+    "Clinic_N1",
+    "Clinic_N2",
+    "Commercial_N1",
+    "Commercial_N2",
+    "Commercial_N3",
+    "Fire_N1",
+    "Fire_N2",
+    "Light_Industry_N1",
+    "Light_Industry_N2",
+    "Light_Industry_N3",
+    "Monument_Arch",
+    "Monument_Tree",
+    "Office_N1",
+    "Office_N2",
+    "Park_N1",
+    "Park_N2",
+    "Park_N3",
+    "Park_N4",
+    "Police_N1",
+    "Police_N2",
+    "Recycling_N1",
+    "Recycling_N2",
+    "Recycling_N3",
+    "Residential_Block_N1",
+    "Residential_Block_N2",
+    "Residential_Block_N3",
+    "Residential_N1",
+    "Residential_N2",
+    "Residential_N3",
+    "Residential_N4",
+    "School_N1",
+    "School_N2",
+    "Solar_N1",
+    "Solar_N2",
+    "Townhall_N1",
+    "Townhall_N2",
+    "Townhall_N3",
+    "Transit_N1",
+    "Transit_N2",
+    "Water_N1",
+    "Water_N2",
+    "Wind_N1",
+    "Wind_N2",
+    "Bridge_N4",
+    "Road_Corner_N4",
+    "Road_Cross_N4",
+    "Road_End_N4",
+    "Road_Straight_N4",
+    "Road_T_N4",
+    "Ground_Locked_A",
+    "Ground_Urban_A",
+    "River_Tile",
+    "Rock",
+    "Rock_B",
+    "Tree_Dark",
+    "Tree_Fresh",
+    "Tree_Light",
+    "Ambulance",
+    "Bus",
+    "Car_Blue",
+    "Car_Coral",
+    "Fire_Truck",
+    "Freight_Truck_Blue",
+    "Police_Car",
+    "Recycling_Truck"
+  ],
+  "source_asset_paths": [
+    "Buildings/Clinic_N1.blend",
+    "Buildings/Clinic_N2.blend",
+    "Buildings/Commercial_N1.blend",
+    "Buildings/Commercial_N2.blend",
+    "Buildings/Commercial_N3.blend",
+    "Buildings/Fire_N1.blend",
+    "Buildings/Fire_N2.blend",
+    "Buildings/Light_Industry_N1.blend",
+    "Buildings/Light_Industry_N2.blend",
+    "Buildings/Light_Industry_N3.blend",
+    "Buildings/Monument_Arch.blend",
+    "Buildings/Monument_Tree.blend",
+    "Buildings/Office_N1.blend",
+    "Buildings/Office_N2.blend",
+    "Buildings/Park_N1.blend",
+    "Buildings/Park_N2.blend",
+    "Buildings/Park_N3.blend",
+    "Buildings/Park_N4.blend",
+    "Buildings/Police_N1.blend",
+    "Buildings/Police_N2.blend",
+    "Buildings/Recycling_N1.blend",
+    "Buildings/Recycling_N2.blend",
+    "Buildings/Recycling_N3.blend",
+    "Buildings/Residential_Block_N1.blend",
+    "Buildings/Residential_Block_N2.blend",
+    "Buildings/Residential_Block_N3.blend",
+    "Buildings/Residential_N1.blend",
+    "Buildings/Residential_N2.blend",
+    "Buildings/Residential_N3.blend",
+    "Buildings/Residential_N4.blend",
+    "Buildings/School_N1.blend",
+    "Buildings/School_N2.blend",
+    "Buildings/Solar_N1.blend",
+    "Buildings/Solar_N2.blend",
+    "Buildings/Townhall_N1.blend",
+    "Buildings/Townhall_N2.blend",
+    "Buildings/Townhall_N3.blend",
+    "Buildings/Transit_N1.blend",
+    "Buildings/Transit_N2.blend",
+    "Buildings/Water_N1.blend",
+    "Buildings/Water_N2.blend",
+    "Buildings/Wind_N1.blend",
+    "Buildings/Wind_N2.blend",
+    "Roads/Bridge_N4.blend",
+    "Roads/Road_Corner_N4.blend",
+    "Roads/Road_Cross_N4.blend",
+    "Roads/Road_End_N4.blend",
+    "Roads/Road_Straight_N4.blend",
+    "Roads/Road_T_N4.blend",
+    "Terrain/Ground_Locked_A.blend",
+    "Terrain/Ground_Urban_A.blend",
+    "Terrain/River_Tile.blend",
+    "Terrain/Rock.blend",
+    "Terrain/Rock_B.blend",
+    "Terrain/Tree_Dark.blend",
+    "Terrain/Tree_Fresh.blend",
+    "Terrain/Tree_Light.blend",
+    "Vehicles/Ambulance.blend",
+    "Vehicles/Bus.blend",
+    "Vehicles/Car_Blue.blend",
+    "Vehicles/Car_Coral.blend",
+    "Vehicles/Fire_Truck.blend",
+    "Vehicles/Freight_Truck_Blue.blend",
+    "Vehicles/Police_Car.blend",
+    "Vehicles/Recycling_Truck.blend"
+  ],
+  "category_counts": {
+    "Buildings": 43,
+    "Roads": 6,
+    "Terrain": 8,
+    "Vehicles": 8
+  },
+  "game_metadata_directory": "GAME_DATA",
+  "hierarchy_and_fx_preserved_in": [
+    "GLB",
+    "FBX"
+  ],
+  "animations_included": false,
+  "formats": [
+    "FBX",
+    "OBJ",
+    "GLB"
+  ],
+  "blend_source_files_included": false,
+  "files": [
+    {
+      "path": "AI_NOTICE.txt",
+      "sha256": "a5b60d9f806d6a4032460bb859a33b1851aa5e8f1aa10a1426959e2ea65888aa",
+      "bytes": 909
+    },
+    {
+      "path": "ASSET_LIST.txt",
+      "sha256": "b4afa7c217ad591fca5a7ad4b7ef8b3d02bb3473f2788d1d8d78bfe89378579a",
+      "bytes": 1159
+    },
+    {
+      "path": "FBX/_LICENSE_NOTICE.txt",
+      "sha256": "302bdd7e041b3166373c87179e3e4f9baa6e37aed4ac33bb3b8edf49e45bdc0a",
+      "bytes": 484
+    },
+    {
+      "path": "FBX/Buildings/Clinic_N1.fbx",
+      "sha256": "8de68a9de6ebecd6b46dd6fa8a1ecc6a82f59fe036185c0ae0cedb6c321991c7",
+      "bytes": 30060
+    },
+    {
+      "path": "FBX/Buildings/Clinic_N2.fbx",
+      "sha256": "39eccf04ecc97946d373c90a045ee366a29e307d8728fe65df1c7302cf85c4a4",
+      "bytes": 32812
+    },
+    {
+      "path": "FBX/Buildings/Commercial_N1.fbx",
+      "sha256": "b6f679c0a6146e8d8f2f862bd56f515a92d1303a5a39b7ad7dcff09d080917d4",
+      "bytes": 32796
+    },
+    {
+      "path": "FBX/Buildings/Commercial_N2.fbx",
+      "sha256": "a3aed66366bb147ad1a5e4da30393c56e9011f22cd595ffe64882fcf94321d78",
+      "bytes": 34476
+    },
+    {
+      "path": "FBX/Buildings/Commercial_N3.fbx",
+      "sha256": "5e9c46cebbf5ffefd4f3a44c757abe7732d80f82ca96b09ff1707c1374dbefe0",
+      "bytes": 38284
+    },
+    {
+      "path": "FBX/Buildings/Fire_N1.fbx",
+      "sha256": "7ac7df5adfcd9ebc59d635d659bc967454a8cbcb270255d12c52d250f7e642f3",
+      "bytes": 41724
+    },
+    {
+      "path": "FBX/Buildings/Fire_N2.fbx",
+      "sha256": "30affc1216fff5fb471841a8b746c565400847a435499aef1d4dd2b6e0e36911",
+      "bytes": 40572
+    },
+    {
+      "path": "FBX/Buildings/Light_Industry_N1.fbx",
+      "sha256": "b3aee851c88cce4576799065fe835465d9ba9f4c84b66f5e3ab455944f18c0b4",
+      "bytes": 46444
+    },
+    {
+      "path": "FBX/Buildings/Light_Industry_N2.fbx",
+      "sha256": "5d4b8ef671bcb1d41df609047b0e1b25a982dd17847c42583eb778c70393ce6a",
+      "bytes": 46844
+    },
+    {
+      "path": "FBX/Buildings/Light_Industry_N3.fbx",
+      "sha256": "3e3211b23bcc2ba4356a9acd8403cb13ae075077e4b50012c24c2bbd3a5f3369",
+      "bytes": 49036
+    },
+    {
+      "path": "FBX/Buildings/Monument_Arch.fbx",
+      "sha256": "63698e5ff2ff289425bd0e0cabe8dba51cb9faf3cebd5ce4c601cb834b30f7b5",
+      "bytes": 35148
+    },
+    {
+      "path": "FBX/Buildings/Monument_Tree.fbx",
+      "sha256": "80cd9ab1d89c72991a9cfcd284bc440c3bcacc62ecc41a5b9b99a24851babaa3",
+      "bytes": 49980
+    },
+    {
+      "path": "FBX/Buildings/Office_N1.fbx",
+      "sha256": "9c8f002126f31bc1263d7625ff0af3e7f63d7972a6dde4f4c4291c928ab16769",
+      "bytes": 33292
+    },
+    {
+      "path": "FBX/Buildings/Office_N2.fbx",
+      "sha256": "1b4a94fc017a1873b4162c75a01cb28b2f6c1f74e2d29816b9553616af548069",
+      "bytes": 36492
+    },
+    {
+      "path": "FBX/Buildings/Park_N1.fbx",
+      "sha256": "17efb6a14ef419ef3839d6ada6bc9f0ea387e8d98091484e0bd5dc8821f62642",
+      "bytes": 36188
+    },
+    {
+      "path": "FBX/Buildings/Park_N2.fbx",
+      "sha256": "212b23030384a0ffe718cb66bf3a2893ca5a2c829e01dafb7f4db388e91af0bd",
+      "bytes": 48444
+    },
+    {
+      "path": "FBX/Buildings/Park_N3.fbx",
+      "sha256": "fc3956a9325de719a55e6389702543a8d6b59b55b05d28bc1e5f5ab3a9c39ca7",
+      "bytes": 54924
+    },
+    {
+      "path": "FBX/Buildings/Park_N4.fbx",
+      "sha256": "a48340095f21393f3b02d9b419471f24ee576c0f7cb985fcd27d8bb8b5dff400",
+      "bytes": 62588
+    },
+    {
+      "path": "FBX/Buildings/Police_N1.fbx",
+      "sha256": "f8e82d72deda1d8cd3a669b02f8d23a0dcd040e860433a1e41aeb0d6a8b10454",
+      "bytes": 35884
+    },
+    {
+      "path": "FBX/Buildings/Police_N2.fbx",
+      "sha256": "03c91e30cb384f7c640b76dd929549de47a8a7f0fffc94539f1d1bcfbbfe3461",
+      "bytes": 37612
+    },
+    {
+      "path": "FBX/Buildings/Recycling_N1.fbx",
+      "sha256": "b41f4a3a8e9bc707b5636283cf6ac14e2b66baab10c5cc63e4f846bd14fa67d6",
+      "bytes": 37596
+    },
+    {
+      "path": "FBX/Buildings/Recycling_N2.fbx",
+      "sha256": "6a312387425240ebb76cd3de0860bc19fa3c891e022bd83f3b497e2437578ce9",
+      "bytes": 38412
+    },
+    {
+      "path": "FBX/Buildings/Recycling_N3.fbx",
+      "sha256": "4e040c383a18cde21035f8ca627818a16b65b53291466e0cd8f5dfadcf11b96f",
+      "bytes": 51420
+    },
+    {
+      "path": "FBX/Buildings/Residential_Block_N1.fbx",
+      "sha256": "cd10f3cb177a2a272d88edf29127fa5e1d51083d3a615f5b78981daafc6ea0c2",
+      "bytes": 41660
+    },
+    {
+      "path": "FBX/Buildings/Residential_Block_N2.fbx",
+      "sha256": "4c11cddf0b20bce1f7d7f9c8a62a3a217baa1e833d836670dc78cb97e81abef8",
+      "bytes": 44332
+    },
+    {
+      "path": "FBX/Buildings/Residential_Block_N3.fbx",
+      "sha256": "a0c93e7d561a1f94c354c15f23af46ef2ae0a435a7bd67d6ebb5a9f4c7b0e52d",
+      "bytes": 48588
+    },
+    {
+      "path": "FBX/Buildings/Residential_N1.fbx",
+      "sha256": "7e9c011f7795e1617979646a2b447d688b82dbe9ef5e148f43985153ba7dfbaf",
+      "bytes": 31756
+    },
+    {
+      "path": "FBX/Buildings/Residential_N2.fbx",
+      "sha256": "07d9e41effe16fcb26b0ee35b1e0ad099d6fe8964c9be4e6b3dcced0ec19b2b9",
+      "bytes": 31420
+    },
+    {
+      "path": "FBX/Buildings/Residential_N3.fbx",
+      "sha256": "329b88a7550a65b8f8cf1850160822f0471dbdef5c234115252edf72253988ef",
+      "bytes": 30412
+    },
+    {
+      "path": "FBX/Buildings/Residential_N4.fbx",
+      "sha256": "bf4dac3b27ab722a78e49ef57a83949a8c8d4cab5df607440755dbe9611a9c7c",
+      "bytes": 34204
+    },
+    {
+      "path": "FBX/Buildings/School_N1.fbx",
+      "sha256": "a7ff432d0210baefa865cd473d552752093114f69c7560c12cf583fb8a71f156",
+      "bytes": 34956
+    },
+    {
+      "path": "FBX/Buildings/School_N2.fbx",
+      "sha256": "1794edf75aafb83763e34cf11a97e4b95639d1886fdc35d9a24d4c9b37a324ee",
+      "bytes": 36124
+    },
+    {
+      "path": "FBX/Buildings/Solar_N1.fbx",
+      "sha256": "fabb33f615a2324d850f3ebaf4216258ca297199d9599c128410cf7f18dc2739",
+      "bytes": 32428
+    },
+    {
+      "path": "FBX/Buildings/Solar_N2.fbx",
+      "sha256": "a2165cd127c65218f8d1f60f637c5803d8c6fee2bc394c6f44fc6011c6247a7b",
+      "bytes": 34252
+    },
+    {
+      "path": "FBX/Buildings/Townhall_N1.fbx",
+      "sha256": "6775ec8bbb857e7169b0eb6bee152f5a20d4f0e42fa54c62a1a62278b0838e8c",
+      "bytes": 37500
+    },
+    {
+      "path": "FBX/Buildings/Townhall_N2.fbx",
+      "sha256": "0e2b3db3180de869e6330613da4d757fc2060e7d6951de6674719c2e0d78d916",
+      "bytes": 40412
+    },
+    {
+      "path": "FBX/Buildings/Townhall_N3.fbx",
+      "sha256": "5f08600578a353c3447c254a7e4d09daa34b2cf51d209c09bcc3a614bf1a6786",
+      "bytes": 41596
+    },
+    {
+      "path": "FBX/Buildings/Transit_N1.fbx",
+      "sha256": "fccbae7096ce65684dc4edfe65078e983b2d783b3615db586adb6e6ee9ef0c06",
+      "bytes": 45788
+    },
+    {
+      "path": "FBX/Buildings/Transit_N2.fbx",
+      "sha256": "36513f4399cfefa1896061917d27f338ed0c6a9648a422f56f2b094ea52d4e71",
+      "bytes": 55452
+    },
+    {
+      "path": "FBX/Buildings/Water_N1.fbx",
+      "sha256": "a5306ad582723a03baf6afadad4fea9d3e83befa1a469aa7630fb24478f830ea",
+      "bytes": 27692
+    },
+    {
+      "path": "FBX/Buildings/Water_N2.fbx",
+      "sha256": "9cd90634db0e9f15d4115e01f901223abc66bc9f3754ed3720196d22fc00df07",
+      "bytes": 29228
+    },
+    {
+      "path": "FBX/Buildings/Wind_N1.fbx",
+      "sha256": "e0ea2537cbe1005256cba96e95a52ffadff128159372c28bbdd79785f28b1bc8",
+      "bytes": 35148
+    },
+    {
+      "path": "FBX/Buildings/Wind_N2.fbx",
+      "sha256": "8668c63e74ab78d3b3cba0e9e8d97f73d1ae1eb4974ee1c7216be803259fb67b",
+      "bytes": 38108
+    },
+    {
+      "path": "FBX/Roads/Bridge_N4.fbx",
+      "sha256": "f416591c21ef7ef90d1e4f66d13d99e6a3ea7275309e394e16bdfe544e84f683",
+      "bytes": 33852
+    },
+    {
+      "path": "FBX/Roads/Road_Corner_N4.fbx",
+      "sha256": "10ba559a7b55f5f190a56f1d968c6c28eb40511b0a30be537af82cdc65d958d4",
+      "bytes": 26268
+    },
+    {
+      "path": "FBX/Roads/Road_Cross_N4.fbx",
+      "sha256": "32f24471282e1d876cbee55c5de538260295eab9f69b3203f08fdc5c6506f51f",
+      "bytes": 26988
+    },
+    {
+      "path": "FBX/Roads/Road_End_N4.fbx",
+      "sha256": "9c49cba8e264afcf5fd681d56d9390a595007fcf0fc2cb6111ced14df51eeb78",
+      "bytes": 24364
+    },
+    {
+      "path": "FBX/Roads/Road_Straight_N4.fbx",
+      "sha256": "b29abba49131f862b647ef697effde678ccbadb3697f65db319d92d829992436",
+      "bytes": 22332
+    },
+    {
+      "path": "FBX/Roads/Road_T_N4.fbx",
+      "sha256": "ab601e5de21156e470338ca3449de395763567272a2747f20abdb857451d206e",
+      "bytes": 25788
+    },
+    {
+      "path": "FBX/Terrain/Ground_Locked_A.fbx",
+      "sha256": "7d361f34779393a0f09f3e2531d570c433c60e85d0c361babe555aaee372c710",
+      "bytes": 15356
+    },
+    {
+      "path": "FBX/Terrain/Ground_Urban_A.fbx",
+      "sha256": "18c3ee55b006ba873c79317a5bc2b58beb5db36c438c84bb9bcef70c5f6d1402",
+      "bytes": 15340
+    },
+    {
+      "path": "FBX/Terrain/River_Tile.fbx",
+      "sha256": "676979ebdc5efe82409608542e8e3f4d1301d235f3ef6e953badbc4f06942a93",
+      "bytes": 16716
+    },
+    {
+      "path": "FBX/Terrain/Rock.fbx",
+      "sha256": "999550e3dadb3fd7d5a12218610ec16419c7e1eb7d8d59863a13d44cf14ec1a5",
+      "bytes": 16572
+    },
+    {
+      "path": "FBX/Terrain/Rock_B.fbx",
+      "sha256": "97b03469f9963102ea2eaf00ee55be28dd8974da3c725410d50c63af4a270ec2",
+      "bytes": 17340
+    },
+    {
+      "path": "FBX/Terrain/Tree_Dark.fbx",
+      "sha256": "02e6d9bb4c8748c9a6b9186efce1be9caeb9ed30e5536adefe21c19a740dd97a",
+      "bytes": 23212
+    },
+    {
+      "path": "FBX/Terrain/Tree_Fresh.fbx",
+      "sha256": "8d6d640380d61079ef53357f1e7f845498908881ca7cf45bbf837da42577c07d",
+      "bytes": 22124
+    },
+    {
+      "path": "FBX/Terrain/Tree_Light.fbx",
+      "sha256": "30944d3f9be3f7a4601e6d25a8b4d98678a9d6c614a9d47df206920fdc89021b",
+      "bytes": 21580
+    },
+    {
+      "path": "FBX/Vehicles/Ambulance.fbx",
+      "sha256": "7903dee0112a66bb308ae00af64f3fe3b98b3eae5990af4c92229f099aae8976",
+      "bytes": 32380
+    },
+    {
+      "path": "FBX/Vehicles/Bus.fbx",
+      "sha256": "9d52884ed4b231435cdce611f9f25471f4652ed701dcf84ff0c62f949735de3e",
+      "bytes": 29532
+    },
+    {
+      "path": "FBX/Vehicles/Car_Blue.fbx",
+      "sha256": "6988313be5cd3b010d923ca32a809e27069eaa34d424e6444d2da02a3a218319",
+      "bytes": 28412
+    },
+    {
+      "path": "FBX/Vehicles/Car_Coral.fbx",
+      "sha256": "3e48cff19cbc5e7533560ae6137d5b6ab7e59d6d6f4fc766f429e7edcd2510d0",
+      "bytes": 29692
+    },
+    {
+      "path": "FBX/Vehicles/Fire_Truck.fbx",
+      "sha256": "c8fafce25d8758db74a6a7332e50ab4ce3d14d09b844b79989cdda6c847c352b",
+      "bytes": 31420
+    },
+    {
+      "path": "FBX/Vehicles/Freight_Truck_Blue.fbx",
+      "sha256": "a6723592f75bcc6f475ba8f05642b04024969c83d7c60ae1a2423d5c12f68a64",
+      "bytes": 30428
+    },
+    {
+      "path": "FBX/Vehicles/Police_Car.fbx",
+      "sha256": "0b53f3e9429c5d779ea543f01ec6cd7c1b68b4f8ea092f6e3fa19502ab2859f1",
+      "bytes": 31804
+    },
+    {
+      "path": "FBX/Vehicles/Recycling_Truck.fbx",
+      "sha256": "1edf86da2696e1e42a16e88b057707dc031b7a6d698a56b6452a5069bcf1db14",
+      "bytes": 32604
+    },
+    {
+      "path": "GAME_DATA/Buildings/Clinic_N1.json",
+      "sha256": "f4957b3d6a18507a0b38e8c4903d393e559261e3653349c205cd98d39cad361d",
+      "bytes": 6267
+    },
+    {
+      "path": "GAME_DATA/Buildings/Clinic_N2.json",
+      "sha256": "d97816952b438bb6b64d61d49dfdff1f7a1d3b4cfb1a8d72cabf9fa0bc5df59a",
+      "bytes": 6270
+    },
+    {
+      "path": "GAME_DATA/Buildings/Commercial_N1.json",
+      "sha256": "fed3f85ac1ee19dbbbe510cd0e30d00dac60b77c502385ac7065b964a626aa1e",
+      "bytes": 7294
+    },
+    {
+      "path": "GAME_DATA/Buildings/Commercial_N2.json",
+      "sha256": "d28f42370fd5de539c7226d06201d43227a9347669531275868445035f934d83",
+      "bytes": 7295
+    },
+    {
+      "path": "GAME_DATA/Buildings/Commercial_N3.json",
+      "sha256": "6d8942c248b227d67f6311cd64f3336a7f087136edb3baf4006fd32336ad9726",
+      "bytes": 7804
+    },
+    {
+      "path": "GAME_DATA/Buildings/Fire_N1.json",
+      "sha256": "1f3d41ec396199ac07b49d985350fc9f9a68116405f02dd516175d96cda25cf4",
+      "bytes": 7321
+    },
+    {
+      "path": "GAME_DATA/Buildings/Fire_N2.json",
+      "sha256": "726a71a8d7abca69876e0ac56c8de4c6e2ea708324bb9ba87c31fa8c49dfd465",
+      "bytes": 7321
+    },
+    {
+      "path": "GAME_DATA/Buildings/Light_Industry_N1.json",
+      "sha256": "62d7ec7be71bdeefab60722b76034a4fc0730277df3aaac819c55c0cbe27701e",
+      "bytes": 11616
+    },
+    {
+      "path": "GAME_DATA/Buildings/Light_Industry_N2.json",
+      "sha256": "645b3e5156db174f740c08dac6e7539728e82b4f7dfc3d7e6bbbc8b7194b3bc5",
+      "bytes": 11616
+    },
+    {
+      "path": "GAME_DATA/Buildings/Light_Industry_N3.json",
+      "sha256": "2fa390226ae4486daa0c5ed7bc0e8fed54b51dc93ad02f7ef9e94d11ac53ffad",
+      "bytes": 12127
+    },
+    {
+      "path": "GAME_DATA/Buildings/Monument_Arch.json",
+      "sha256": "1cd42c32d7918d10c295547b93ad95c0d558328756eb03d895fd4e84af73344b",
+      "bytes": 5761
+    },
+    {
+      "path": "GAME_DATA/Buildings/Monument_Tree.json",
+      "sha256": "4018fada22b9602b8e956dc4678bd33ef2c007c7b30c4e8aaee90e8b0afb3b5b",
+      "bytes": 7321
+    },
+    {
+      "path": "GAME_DATA/Buildings/Office_N1.json",
+      "sha256": "826c06abeebe4883d4586c532402d07370b92089786ec74c4480b0d9f1ac005b",
+      "bytes": 6303
+    },
+    {
+      "path": "GAME_DATA/Buildings/Office_N2.json",
+      "sha256": "62bb1d801acda419d1b936148faa347067d06e80d309f61822547583bd5ea697",
+      "bytes": 6294
+    },
+    {
+      "path": "GAME_DATA/Buildings/Park_N1.json",
+      "sha256": "f61c665aa539c970d0cde9b9007092535e3bb67f91f7d2d7ab18e5736ffa6686",
+      "bytes": 6270
+    },
+    {
+      "path": "GAME_DATA/Buildings/Park_N2.json",
+      "sha256": "bcb01247c1ba42d410a006f294b8bb86fc8025527fbad0a42fcbd04c1ff23dd1",
+      "bytes": 8829
+    },
+    {
+      "path": "GAME_DATA/Buildings/Park_N3.json",
+      "sha256": "710a7463a73cae01a3cf68e0aae7ccf23f359bac5c4a94da35450177cb5cd520",
+      "bytes": 10176
+    },
+    {
+      "path": "GAME_DATA/Buildings/Park_N4.json",
+      "sha256": "a5878b9c2fb54cd3d577aaafd7a385495bb385897cedb4e5cfe4d2cb508c1056",
+      "bytes": 10634
+    },
+    {
+      "path": "GAME_DATA/Buildings/Police_N1.json",
+      "sha256": "926129dabb0b43d1bf62876a340b7b5373481ff5d0fd44ed6268d824822b8e96",
+      "bytes": 7390
+    },
+    {
+      "path": "GAME_DATA/Buildings/Police_N2.json",
+      "sha256": "16e4149b167faacde530fb669193dda82331e3110651ebb90cf618cf3b5a0824",
+      "bytes": 7399
+    },
+    {
+      "path": "GAME_DATA/Buildings/Recycling_N1.json",
+      "sha256": "402d3770cb36ca0fd88fbfb3317670fc8888c7053b25d976ff35b15e56de098a",
+      "bytes": 8868
+    },
+    {
+      "path": "GAME_DATA/Buildings/Recycling_N2.json",
+      "sha256": "074c7f7c6829357a0f32cba45f3198ae35ad2c228eaf4d3d524b72ade4585696",
+      "bytes": 8865
+    },
+    {
+      "path": "GAME_DATA/Buildings/Recycling_N3.json",
+      "sha256": "bc36c5121c9aa1fd8ac45d5c300ff16bb42958c0f40e4b3c6818c76d509f98a2",
+      "bytes": 13724
+    },
+    {
+      "path": "GAME_DATA/Buildings/Residential_Block_N1.json",
+      "sha256": "1d20f694b577e751ba382428948ba66ff925eb5970daf76edd5ce24502b89680",
+      "bytes": 8347
+    },
+    {
+      "path": "GAME_DATA/Buildings/Residential_Block_N2.json",
+      "sha256": "0102d7b9cb9283b1be680c427c73d90e2ddabcf2e844a39340d5f53f0eab2647",
+      "bytes": 8344
+    },
+    {
+      "path": "GAME_DATA/Buildings/Residential_Block_N3.json",
+      "sha256": "17ec4efb1f1a9efd5273569722e5a13f99cbba28a5997ed603a90ff291d3c48b",
+      "bytes": 8851
+    },
+    {
+      "path": "GAME_DATA/Buildings/Residential_N1.json",
+      "sha256": "90a9564a0a7b44a79d76cf5a873f5b07a27eb82db0dc78b8e24fc66de3e458c4",
+      "bytes": 7299
+    },
+    {
+      "path": "GAME_DATA/Buildings/Residential_N2.json",
+      "sha256": "fa21145860b7ca842897af2436c877719e5d5422f7d5ce14c9ec292510bf8f04",
+      "bytes": 6251
+    },
+    {
+      "path": "GAME_DATA/Buildings/Residential_N3.json",
+      "sha256": "222118307eeffe07c85cfca0578009be187564e48285d5d0a97f6a030e3823af",
+      "bytes": 5752
+    },
+    {
+      "path": "GAME_DATA/Buildings/Residential_N4.json",
+      "sha256": "03647338d66b3c8ba82eaece0f4d3fcc1e1891e27d65ca734f4eb72f9795926e",
+      "bytes": 5743
+    },
+    {
+      "path": "GAME_DATA/Buildings/School_N1.json",
+      "sha256": "6fd4edda79cf8b35ef23cad22320209761500f2bd680e6ac456f6388929e58fe",
+      "bytes": 7260
+    },
+    {
+      "path": "GAME_DATA/Buildings/School_N2.json",
+      "sha256": "448e752f1cc956cee35f7c7ed911ba375b01a61eefbc3447dcf3c4218ec83f7a",
+      "bytes": 7260
+    },
+    {
+      "path": "GAME_DATA/Buildings/Solar_N1.json",
+      "sha256": "178131b7e203ff5cde1dd588cc419c7266247cfacf1ca68f14f49f84588480e7",
+      "bytes": 6753
+    },
+    {
+      "path": "GAME_DATA/Buildings/Solar_N2.json",
+      "sha256": "bd7fffe1e8f25967e534aea9938d7d40804f290b7ea2f0f67e6961aac1697352",
+      "bytes": 6753
+    },
+    {
+      "path": "GAME_DATA/Buildings/Townhall_N1.json",
+      "sha256": "a36d0bcf502f9c2de85a84a9e9c0d2fb4b9657aa389686ac0196e7fdc2e7e474",
+      "bytes": 7342
+    },
+    {
+      "path": "GAME_DATA/Buildings/Townhall_N2.json",
+      "sha256": "c7dd433620272216038c13f40e78271c6454f2fa87e6a119184e89c10b1de5c6",
+      "bytes": 7343
+    },
+    {
+      "path": "GAME_DATA/Buildings/Townhall_N3.json",
+      "sha256": "6ff1eb5991714795e96e2f5126147425dd167bb5d0c789d30954663520be2aed",
+      "bytes": 7334
+    },
+    {
+      "path": "GAME_DATA/Buildings/Transit_N1.json",
+      "sha256": "4d657c103684f54a69ac6b7e37c9b995b28f3857cf86f865551fe7bfb0c0bf16",
+      "bytes": 9351
+    },
+    {
+      "path": "GAME_DATA/Buildings/Transit_N2.json",
+      "sha256": "d66aa60ee2ded87566f42495f0cda33c9788bb72fd72e11fa68f521bc190e85b",
+      "bytes": 10429
+    },
+    {
+      "path": "GAME_DATA/Buildings/Water_N1.json",
+      "sha256": "e20971a9562455762795dc3434d29dba403b804032fabccadded23bf514fb710",
+      "bytes": 5220
+    },
+    {
+      "path": "GAME_DATA/Buildings/Water_N2.json",
+      "sha256": "eaefc8b97858e30b976b8e1bf9d71dbe8dbcbe0b9c2aba797efebce7953c4a0e",
+      "bytes": 5223
+    },
+    {
+      "path": "GAME_DATA/Buildings/Wind_N1.json",
+      "sha256": "d32cda93e22c278571077593fe441117b410264fc44344d8044ce7620e587218",
+      "bytes": 7038
+    },
+    {
+      "path": "GAME_DATA/Buildings/Wind_N2.json",
+      "sha256": "262a38de68f0a31e9f4b482258ac1a9c0af0b839461da4bf32e1f225eef41e45",
+      "bytes": 7601
+    },
+    {
+      "path": "GAME_DATA/Roads/Bridge_N4.json",
+      "sha256": "47ea55b374ac1990cb5e4b486b243aeeffbd869b41fca8830d30e95a87c7277a",
+      "bytes": 5261
+    },
+    {
+      "path": "GAME_DATA/Roads/Road_Corner_N4.json",
+      "sha256": "2c96a741ec444fdc7fa7029524dc4df06d747ae542483a73ad36aa3e4efe3ac2",
+      "bytes": 4762
+    },
+    {
+      "path": "GAME_DATA/Roads/Road_Cross_N4.json",
+      "sha256": "5cce77341cf3b17f9133b6ee999e9760d48966dee4481a5b0fb45052986971a8",
+      "bytes": 5277
+    },
+    {
+      "path": "GAME_DATA/Roads/Road_End_N4.json",
+      "sha256": "440811838c25729834150ded22d8389e321fdb0662a0d686c3ce7bf2f63ec95f",
+      "bytes": 4752
+    },
+    {
+      "path": "GAME_DATA/Roads/Road_Straight_N4.json",
+      "sha256": "950b4d157b72e1bffb1e99feb77281a8db7f9da6d862100ec00cb6fef78055ba",
+      "bytes": 4255
+    },
+    {
+      "path": "GAME_DATA/Roads/Road_T_N4.json",
+      "sha256": "184e6c1d11159881d321c0feaf34acc158a4dcb75afd701342227cab4578c455",
+      "bytes": 5262
+    },
+    {
+      "path": "GAME_DATA/Terrain/Ground_Locked_A.json",
+      "sha256": "7eaef4219bacaa6789d3a624f8ad711cc2f8367640029a3d57c27e7c7fc3a777",
+      "bytes": 2060
+    },
+    {
+      "path": "GAME_DATA/Terrain/Ground_Urban_A.json",
+      "sha256": "564cbbadf34915d2011f13bd491f36352d7a6dd2a41289b086761cb6b600207d",
+      "bytes": 2052
+    },
+    {
+      "path": "GAME_DATA/Terrain/River_Tile.json",
+      "sha256": "c835b249ac56bc8c886788e9a57d7d0f5742f85192ec0d1c974be06689dc63f5",
+      "bytes": 2573
+    },
+    {
+      "path": "GAME_DATA/Terrain/Rock.json",
+      "sha256": "d15569b103e4922e2e5f04998e9f3094b1fa08fab5d41dc8a5d9d7ba3ec6fca7",
+      "bytes": 2021
+    },
+    {
+      "path": "GAME_DATA/Terrain/Rock_B.json",
+      "sha256": "7c4a9b3f4a6560bb0c86f76730f349e983df797b21328fd22751835ef9e0d764",
+      "bytes": 2038
+    },
+    {
+      "path": "GAME_DATA/Terrain/Tree_Dark.json",
+      "sha256": "f03bed88076f08940f5347a702529f171b323ddf4bd5d0de2c790ab6ffa37c81",
+      "bytes": 2608
+    },
+    {
+      "path": "GAME_DATA/Terrain/Tree_Fresh.json",
+      "sha256": "b5757bd9582d1416e375d1a6f9466ede4d2a1604d5483fe4ab497e733fd6b692",
+      "bytes": 2612
+    },
+    {
+      "path": "GAME_DATA/Terrain/Tree_Light.json",
+      "sha256": "c6a385e4fa98da25087c71c9e458af694529f1ed95b5c5d856bf11da2dfeb706",
+      "bytes": 2611
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Ambulance.json",
+      "sha256": "cdbd83ab817618c2317c75545dc67ceaeed1b47dd72af821a1acbaa7f4f80f21",
+      "bytes": 6377
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Bus.json",
+      "sha256": "c66776701aabe36bc0e2dd4794bd198e6c4ad92f6ee8582dafcf505fa49c9386",
+      "bytes": 6413
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Car_Blue.json",
+      "sha256": "1dc3bd8e77551e4b49bfebc70fc2c97730f43e187439998aa58cd84f2b7a39b0",
+      "bytes": 5386
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Car_Coral.json",
+      "sha256": "25c566528bb46331825adde229530a5c688b8000a403dc0dca0023246771b44a",
+      "bytes": 5892
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Fire_Truck.json",
+      "sha256": "62e7a1722fcc32e9dd09fe8274d15449948e0b60e57c5554d31113d4c467c67d",
+      "bytes": 6404
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Freight_Truck_Blue.json",
+      "sha256": "c3e526f75dca0b54eb858a1a219b41bc73df1b79cad5773529ef4b4a4759276d",
+      "bytes": 5924
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Police_Car.json",
+      "sha256": "8bb0e4ab433f718de28e997784ac74011c10a717bbf6897e631451f4fe641c77",
+      "bytes": 6893
+    },
+    {
+      "path": "GAME_DATA/Vehicles/Recycling_Truck.json",
+      "sha256": "8b926ef0fddfe40f6e3a3533a87f534616d44167c2873b325b95a0e6a9ab2ed9",
+      "bytes": 6969
+    },
+    {
+      "path": "GAME_INTEGRATION.txt",
+      "sha256": "d9c55b40fd0710ce1b7c93c28264ea31c74010e8bf50f46fdf13ce874e7ecdb0",
+      "bytes": 2860
+    },
+    {
+      "path": "GLB/_LICENSE_NOTICE.txt",
+      "sha256": "302bdd7e041b3166373c87179e3e4f9baa6e37aed4ac33bb3b8edf49e45bdc0a",
+      "bytes": 484
+    },
+    {
+      "path": "GLB/Buildings/Clinic_N1.glb",
+      "sha256": "d2fab0e63181f30419e798b42596fbb36679b20a28566eceadd3f077dac7ff6a",
+      "bytes": 37128
+    },
+    {
+      "path": "GLB/Buildings/Clinic_N2.glb",
+      "sha256": "ca420c274dd6c2a75c431f60788600694546bf746c41a4a73f7ba6fb098ee21c",
+      "bytes": 52092
+    },
+    {
+      "path": "GLB/Buildings/Commercial_N1.glb",
+      "sha256": "681fc9667eb430b0c709156aa8f05ed01dc1b75bf80168983b9024680225e7da",
+      "bytes": 39280
+    },
+    {
+      "path": "GLB/Buildings/Commercial_N2.glb",
+      "sha256": "edf2a494b9730c047cd20704bc5c4a54b797d6a61fb1a25f13d5c2a65a1fe86f",
+      "bytes": 47880
+    },
+    {
+      "path": "GLB/Buildings/Commercial_N3.glb",
+      "sha256": "a7e38d11c6ef9b8eb2f50829088ac0f6a259eb485518dc43c40d8f63933553d9",
+      "bytes": 61100
+    },
+    {
+      "path": "GLB/Buildings/Fire_N1.glb",
+      "sha256": "4d87f52da20bb0c9fd6556bf318da119556ca5ba443d462f552fa53f395389f4",
+      "bytes": 85916
+    },
+    {
+      "path": "GLB/Buildings/Fire_N2.glb",
+      "sha256": "0415d74a2c14718758cec12d354272f42f01fef9ac00a58065174d9ea22731e8",
+      "bytes": 79644
+    },
+    {
+      "path": "GLB/Buildings/Light_Industry_N1.glb",
+      "sha256": "55796a969682ff3e1630e56e239872f83d7eb57e2065598e4adb916f71720ec7",
+      "bytes": 65200
+    },
+    {
+      "path": "GLB/Buildings/Light_Industry_N2.glb",
+      "sha256": "041029bf4ea0005903bf814733d971e19f3563980adba37a0a56297fcefcfb20",
+      "bytes": 68148
+    },
+    {
+      "path": "GLB/Buildings/Light_Industry_N3.glb",
+      "sha256": "c37bf2026777c4f64c127832bf096f4f53b4eddc34922a0146e2386c5e1427fe",
+      "bytes": 73440
+    },
+    {
+      "path": "GLB/Buildings/Monument_Arch.glb",
+      "sha256": "46ae65b2490b1bbc7335ba336d5b406556c09abcc599ddc99c23be3630e06535",
+      "bytes": 62720
+    },
+    {
+      "path": "GLB/Buildings/Monument_Tree.glb",
+      "sha256": "dd5df2b58d23e63b256b7be838d355f959883bff330adf6f221210c0dc50da81",
+      "bytes": 81228
+    },
+    {
+      "path": "GLB/Buildings/Office_N1.glb",
+      "sha256": "1ae4067325caf9bd2a4ac63f50197bc42a6783b1a4d4df338f7951ced93ea300",
+      "bytes": 52088
+    },
+    {
+      "path": "GLB/Buildings/Office_N2.glb",
+      "sha256": "89934469da0f502d7ae81ccd82f6e23f58a27632b64d6599a6bd906f92695de6",
+      "bytes": 68600
+    },
+    {
+      "path": "GLB/Buildings/Park_N1.glb",
+      "sha256": "03deab8ecb7c659223c61513e978767a1999a8c12734c3965024288206e8178a",
+      "bytes": 45392
+    },
+    {
+      "path": "GLB/Buildings/Park_N2.glb",
+      "sha256": "dc227dae9d1ae4ece63e637143ee7d6c741e42c28d77e3c79ae3eebbdee441c0",
+      "bytes": 70376
+    },
+    {
+      "path": "GLB/Buildings/Park_N3.glb",
+      "sha256": "761053923e16fdd3c0b739830fb285582f37d893c58992e24740ad8cdca3e747",
+      "bytes": 87012
+    },
+    {
+      "path": "GLB/Buildings/Park_N4.glb",
+      "sha256": "fae9dbfc7b80e8e2205eb1e83a36524d8fad4697963bf50a525c42db090d4ec3",
+      "bytes": 111948
+    },
+    {
+      "path": "GLB/Buildings/Police_N1.glb",
+      "sha256": "d47e8fb65a10bdd912e041c33c3995e6fde9f7cfe8423c7e69d4d28c51df2f27",
+      "bytes": 55452
+    },
+    {
+      "path": "GLB/Buildings/Police_N2.glb",
+      "sha256": "19201c341807d21bfa094715885929ce66f00e80a751b2249c5558f81b806a2c",
+      "bytes": 65312
+    },
+    {
+      "path": "GLB/Buildings/Recycling_N1.glb",
+      "sha256": "2cd89e28b36daea87a27f942305251b34b2a0828ee216a68135d61a4988f15ad",
+      "bytes": 51192
+    },
+    {
+      "path": "GLB/Buildings/Recycling_N2.glb",
+      "sha256": "ffd1a00b9e32bd76c339911eb2057018b6de1794d212ac5656d20ba7cfa9f1cc",
+      "bytes": 55728
+    },
+    {
+      "path": "GLB/Buildings/Recycling_N3.glb",
+      "sha256": "60ad6945a97a7faf454a3fc71502dce7365a80c6db6dc47fda28173e8e4af7bb",
+      "bytes": 77696
+    },
+    {
+      "path": "GLB/Buildings/Residential_Block_N1.glb",
+      "sha256": "f863ee1bdc828bb4658280ebe12fb69eafd29aa90b72bf8d6bf5ab6bc63c00e7",
+      "bytes": 58172
+    },
+    {
+      "path": "GLB/Buildings/Residential_Block_N2.glb",
+      "sha256": "89a60180ac762df16ae533a655afdc3bdf00f385a35e99fd7c203080d9a2062d",
+      "bytes": 71608
+    },
+    {
+      "path": "GLB/Buildings/Residential_Block_N3.glb",
+      "sha256": "a5b99c84cad38d496f99c670379651f3b654dcef1b13978ab87b53480e936f05",
+      "bytes": 89496
+    },
+    {
+      "path": "GLB/Buildings/Residential_N1.glb",
+      "sha256": "730d2119811c781a8613f3309e511d8fd5d9b36bb9f0b4b449885bafe479691c",
+      "bytes": 33704
+    },
+    {
+      "path": "GLB/Buildings/Residential_N2.glb",
+      "sha256": "790a328210b0e8ffabe42606388a96dd50d740a31481806199ecd74181e62299",
+      "bytes": 42880
+    },
+    {
+      "path": "GLB/Buildings/Residential_N3.glb",
+      "sha256": "f81b684106d1f041a973707d0fd2b3511faab84abd2f479208955dabe39d5e88",
+      "bytes": 43912
+    },
+    {
+      "path": "GLB/Buildings/Residential_N4.glb",
+      "sha256": "8f9451b1137241a5efca547277e6df2c17527f87b10721dcdd4223d48bab6b72",
+      "bytes": 66684
+    },
+    {
+      "path": "GLB/Buildings/School_N1.glb",
+      "sha256": "a560541e9444798aed2d7a65162f12cc5006a6d152fbd77896151babb4997ccb",
+      "bytes": 51312
+    },
+    {
+      "path": "GLB/Buildings/School_N2.glb",
+      "sha256": "a30c28c04361cb5a81405eb53757d8e8e57ebe38368b2795e704a0d0f9132993",
+      "bytes": 57936
+    },
+    {
+      "path": "GLB/Buildings/Solar_N1.glb",
+      "sha256": "550ec0fba9f2391bb1dfbd0774940975ccfeaeb4a48cd2375709afc86a877589",
+      "bytes": 40008
+    },
+    {
+      "path": "GLB/Buildings/Solar_N2.glb",
+      "sha256": "b9ee493f76abe75a54b9036cd9b14d5ca2f6a5dc3a28504f62142ad0dd16b3e3",
+      "bytes": 48896
+    },
+    {
+      "path": "GLB/Buildings/Townhall_N1.glb",
+      "sha256": "510a107fffe3a8607810e5b0727eab981d8f361aad4679c83c6b640da5d5af9b",
+      "bytes": 63476
+    },
+    {
+      "path": "GLB/Buildings/Townhall_N2.glb",
+      "sha256": "83c50266a5e04354ef7ebe7608dd7174042c052c8a540cd45898599b6c226c4e",
+      "bytes": 80284
+    },
+    {
+      "path": "GLB/Buildings/Townhall_N3.glb",
+      "sha256": "c668bb2f850c96be14eaf498f41a2c4d9591bfec8b80555db9da6105812c67fa",
+      "bytes": 86988
+    },
+    {
+      "path": "GLB/Buildings/Transit_N1.glb",
+      "sha256": "c9acdadf0f2577af6323d3d8cc154493f1a4fa9c288f3b004bac257af3707a67",
+      "bytes": 85080
+    },
+    {
+      "path": "GLB/Buildings/Transit_N2.glb",
+      "sha256": "93f6c5511d464df3cd0f874bc39f631fb9d280a738bf4e3a6f373b48291603cf",
+      "bytes": 124876
+    },
+    {
+      "path": "GLB/Buildings/Water_N1.glb",
+      "sha256": "6bb450c2c9853e73769b105b071be24fbd5eae9c4d5cffe674b597ed6e218129",
+      "bytes": 32624
+    },
+    {
+      "path": "GLB/Buildings/Water_N2.glb",
+      "sha256": "0bb863c7202e2dcb4f652aadd924c61ea956f49e99143f573c843cfa5136881e",
+      "bytes": 39776
+    },
+    {
+      "path": "GLB/Buildings/Wind_N1.glb",
+      "sha256": "f1cc180122bbe7e6da69cc389722c8a7ad079958243467cdff7ea20895e5a7cc",
+      "bytes": 40960
+    },
+    {
+      "path": "GLB/Buildings/Wind_N2.glb",
+      "sha256": "a1c32b61e3cd6bc543a6e80992103943415fce4fc7d8b0b16099289e9d4b5ba8",
+      "bytes": 51060
+    },
+    {
+      "path": "GLB/Roads/Bridge_N4.glb",
+      "sha256": "6a8249c55beb349fe86b11373aef022526506eed0592e80dfab671b8a10e9021",
+      "bytes": 66864
+    },
+    {
+      "path": "GLB/Roads/Road_Corner_N4.glb",
+      "sha256": "90c0f5814bf0684e22c51e3c7744d59ebe8df56a282f924d4ec73647c68e0848",
+      "bytes": 25124
+    },
+    {
+      "path": "GLB/Roads/Road_Cross_N4.glb",
+      "sha256": "a16523a0c85ac00adeb411e1b4ce6b72a6f2c6489f6e90cdbe0d23960ad16fdc",
+      "bytes": 28068
+    },
+    {
+      "path": "GLB/Roads/Road_End_N4.glb",
+      "sha256": "773abd289273ad693a3c41bd207919614e100d982295a7f8a83e4f833537e274",
+      "bytes": 20148
+    },
+    {
+      "path": "GLB/Roads/Road_Straight_N4.glb",
+      "sha256": "bc9ea634b7be580978d3c84e378967af5ee65281e8ffa60fe526d714fca3890f",
+      "bytes": 15160
+    },
+    {
+      "path": "GLB/Roads/Road_T_N4.glb",
+      "sha256": "8900753f18048bb68687508de22359a8bf469ae189e164f561ccae93f7ced48b",
+      "bytes": 22732
+    },
+    {
+      "path": "GLB/Terrain/Ground_Locked_A.glb",
+      "sha256": "32c47e0fbdaab233bca7b3adcd582a4bcbdc135b3d13da2df894149b7c582a54",
+      "bytes": 2156
+    },
+    {
+      "path": "GLB/Terrain/Ground_Urban_A.glb",
+      "sha256": "c0e9e97d5829310342c919cbbf9e06c64f746e95149e1c96f3a04f3105d872aa",
+      "bytes": 2148
+    },
+    {
+      "path": "GLB/Terrain/River_Tile.glb",
+      "sha256": "65491b355de3d8084019606cf092663cff497d8ed453e921fc29703fbbe413bb",
+      "bytes": 2948
+    },
+    {
+      "path": "GLB/Terrain/Rock.glb",
+      "sha256": "9346d013adc34074ce098b53f69460ca53cc55aa3c535f3d692f730ac9648260",
+      "bytes": 4388
+    },
+    {
+      "path": "GLB/Terrain/Rock_B.glb",
+      "sha256": "a41a86226ba3f97f22b0dbdae4409437fc501f0962fefbe96bb72902fcb052a7",
+      "bytes": 6192
+    },
+    {
+      "path": "GLB/Terrain/Tree_Dark.glb",
+      "sha256": "44346935f53f78a4bc905c591d7cd1404e6f8b92094def5b3ea015c3d3c39a5a",
+      "bytes": 18384
+    },
+    {
+      "path": "GLB/Terrain/Tree_Fresh.glb",
+      "sha256": "ebdcda881adcd015845899b4cba3ff450334eca3e1bd11e48fef9eaf7355e0ca",
+      "bytes": 15696
+    },
+    {
+      "path": "GLB/Terrain/Tree_Light.glb",
+      "sha256": "ff2d4d7478032cceb86a9368b664c49d652f7d8e4cc8240e9c427eeea611b5e0",
+      "bytes": 14264
+    },
+    {
+      "path": "GLB/Vehicles/Ambulance.glb",
+      "sha256": "b7eafefea16700b8261f4e042e14a3f08e90ba3a09d1aab24378e475a55ffad3",
+      "bytes": 35964
+    },
+    {
+      "path": "GLB/Vehicles/Bus.glb",
+      "sha256": "9f2b19ddae2264932a7f897e3e690e62716f906d7b34f60dd2a43f58b10b587f",
+      "bytes": 31024
+    },
+    {
+      "path": "GLB/Vehicles/Car_Blue.glb",
+      "sha256": "411edf905ec6e701f4797f5e4671a5d2458a13305e7bffd1896f60b523cf468c",
+      "bytes": 31112
+    },
+    {
+      "path": "GLB/Vehicles/Car_Coral.glb",
+      "sha256": "e77ce0e2a79db86c34dfe33c078e28fe4372d8cbed029316d758f9bda2707605",
+      "bytes": 32592
+    },
+    {
+      "path": "GLB/Vehicles/Fire_Truck.glb",
+      "sha256": "4e69be54f055c685f9b2ef35ccf44931863f91bd4a3ffc99c101f9fe5b404d6f",
+      "bytes": 36160
+    },
+    {
+      "path": "GLB/Vehicles/Freight_Truck_Blue.glb",
+      "sha256": "44eff7d0d448c0f55ae6ad2859682268f83e8430435b812a786cad7815216dc5",
+      "bytes": 38140
+    },
+    {
+      "path": "GLB/Vehicles/Police_Car.glb",
+      "sha256": "406bc518c2dff6f234b63f3abddd0fa6a91ef2501ed93a37b9e74ff6866b0f52",
+      "bytes": 33788
+    },
+    {
+      "path": "GLB/Vehicles/Recycling_Truck.glb",
+      "sha256": "a7ac17d659097435571a8d7a92e433ec4fabb63cb19a1e3283e3b03205e810b6",
+      "bytes": 39180
+    },
+    {
+      "path": "LICENSE.txt",
+      "sha256": "e358344908f7b801c39d7d1d401b35202cdcd1c421d4de90e45c209c05a2bea4",
+      "bytes": 2805
+    },
+    {
+      "path": "OBJ/_LICENSE_NOTICE.txt",
+      "sha256": "302bdd7e041b3166373c87179e3e4f9baa6e37aed4ac33bb3b8edf49e45bdc0a",
+      "bytes": 484
+    },
+    {
+      "path": "OBJ/Buildings/Clinic_N1.mtl",
+      "sha256": "811cdc6098a853a367bff035ee4f123860793cd8c9541b9a73d7140d9f7d53cc",
+      "bytes": 2051
+    },
+    {
+      "path": "OBJ/Buildings/Clinic_N1.obj",
+      "sha256": "f6db711f9286e3dac16fd2f5482b5c7560603cd214680649d1ebe14ee7340abb",
+      "bytes": 19837
+    },
+    {
+      "path": "OBJ/Buildings/Clinic_N2.mtl",
+      "sha256": "c23ac02ebee4f245d936daa0c81bff6c47948bce7dcddc07848b8764a0efff97",
+      "bytes": 2051
+    },
+    {
+      "path": "OBJ/Buildings/Clinic_N2.obj",
+      "sha256": "684c2589b25bfb5a91d54b1527a1e2297a73ecf20e6789ad1acccdaaf94830c0",
+      "bytes": 29672
+    },
+    {
+      "path": "OBJ/Buildings/Commercial_N1.mtl",
+      "sha256": "39a949b907d4218c6b40a6d6db6c477599b3c2eee7b281f3206f2b2fce6c9aea",
+      "bytes": 2462
+    },
+    {
+      "path": "OBJ/Buildings/Commercial_N1.obj",
+      "sha256": "c07e7d8c53e89b3bbdb821fc5744c454aa3c86899350ffb72fb5a78ab26ee80a",
+      "bytes": 20798
+    },
+    {
+      "path": "OBJ/Buildings/Commercial_N2.mtl",
+      "sha256": "44308ee455bb644213cb0b601259d41595ba0cc75cd61238530dbca066542647",
+      "bytes": 2462
+    },
+    {
+      "path": "OBJ/Buildings/Commercial_N2.obj",
+      "sha256": "20db880793dac50762711edc5cd6c97ad56c496a949b2a3dd95a0c1c889c256a",
+      "bytes": 26742
+    },
+    {
+      "path": "OBJ/Buildings/Commercial_N3.mtl",
+      "sha256": "4cd6c5712cb3c8dbf8c20f7dcb5998d578a2ea5d8b3e573425c90e96fb77c01d",
+      "bytes": 2658
+    },
+    {
+      "path": "OBJ/Buildings/Commercial_N3.obj",
+      "sha256": "38e74132808ca3ff029e641c6f45db003cb5167ff48eb896eab57edbf6bdb365",
+      "bytes": 35321
+    },
+    {
+      "path": "OBJ/Buildings/Fire_N1.mtl",
+      "sha256": "7b9d0fc57d47136eb3cbd3e258228cd819ba259ee2f4eee66e2c92a7939a39f3",
+      "bytes": 2445
+    },
+    {
+      "path": "OBJ/Buildings/Fire_N1.obj",
+      "sha256": "5151009439133dc7143fbdfdb80b8e2a0851747b3a1dbe18b88499b9b6686019",
+      "bytes": 54269
+    },
+    {
+      "path": "OBJ/Buildings/Fire_N2.mtl",
+      "sha256": "b521fd20381cef8140e89ddaa87d705e22c900e8cd8b461520dff5b8b92bf9c3",
+      "bytes": 2445
+    },
+    {
+      "path": "OBJ/Buildings/Fire_N2.obj",
+      "sha256": "35a09e68adf253bf5a48c8894e5684c2ac7a8454724aa7eb3c2dfae75962b271",
+      "bytes": 50223
+    },
+    {
+      "path": "OBJ/Buildings/Light_Industry_N1.mtl",
+      "sha256": "495758971cb05246005ed21f73780f1879c16e4ffe61c0a4cdcae71cc1c09f22",
+      "bytes": 3666
+    },
+    {
+      "path": "OBJ/Buildings/Light_Industry_N1.obj",
+      "sha256": "1a0f15dea423d6d02af6793d412b6f9a98f38f42bd6ce480f5ad7c3f04e9431e",
+      "bytes": 35684
+    },
+    {
+      "path": "OBJ/Buildings/Light_Industry_N2.mtl",
+      "sha256": "05ee47f867236e284390521239c55d30ca6285158e249cec0af857efa9867628",
+      "bytes": 3666
+    },
+    {
+      "path": "OBJ/Buildings/Light_Industry_N2.obj",
+      "sha256": "3660afb8351548eb64db5df57dc70a1facdf8bbd6e5f6ebbacc17597d88c604d",
+      "bytes": 37628
+    },
+    {
+      "path": "OBJ/Buildings/Light_Industry_N3.mtl",
+      "sha256": "1b1028d110bf2c0357e40766fa0c54b2437c4082a565adb1b3f449b15f050b31",
+      "bytes": 3864
+    },
+    {
+      "path": "OBJ/Buildings/Light_Industry_N3.obj",
+      "sha256": "af1f92cc5c3ed55499642c56a484989878f75b3b1c4a0a57ef6796d1dbdd3359",
+      "bytes": 40779
+    },
+    {
+      "path": "OBJ/Buildings/Monument_Arch.mtl",
+      "sha256": "60a3afa25d52001ab245321e6ec0a395eb9e9a8830940f7aabf358bbf696b021",
+      "bytes": 1869
+    },
+    {
+      "path": "OBJ/Buildings/Monument_Arch.obj",
+      "sha256": "9525ac3b20953e0ea929d071eedc0994fcdab4a7d1deeece70b6bc7c691d9f96",
+      "bytes": 39633
+    },
+    {
+      "path": "OBJ/Buildings/Monument_Tree.mtl",
+      "sha256": "e3255e78af795e76fd89d90200a4f60c15803bcf5e52b5ef5db39e9369ba8ec8",
+      "bytes": 2482
+    },
+    {
+      "path": "OBJ/Buildings/Monument_Tree.obj",
+      "sha256": "0c2ac7ec61ee7b170d04b26b3134587b6957971a562f893b41f128be7a534734",
+      "bytes": 62628
+    },
+    {
+      "path": "OBJ/Buildings/Office_N1.mtl",
+      "sha256": "b26020f75f247eed871e5e1aa7d7598549213a5fa0f15e33851fa480e7afe4de",
+      "bytes": 2088
+    },
+    {
+      "path": "OBJ/Buildings/Office_N1.obj",
+      "sha256": "b55b6957152440b35c3916539f3c612f07f68af29ea9995e1377201d63d8bb4c",
+      "bytes": 29543
+    },
+    {
+      "path": "OBJ/Buildings/Office_N2.mtl",
+      "sha256": "fa60106a95d72e2d9f86c9ac6d4406480697767fb2635253ba5ca3fc5e3fe705",
+      "bytes": 2088
+    },
+    {
+      "path": "OBJ/Buildings/Office_N2.obj",
+      "sha256": "dcd6ad99b97ae652e7f7c1fc3174961baffbc57a284ce46e8596f27e2d16fe93",
+      "bytes": 40714
+    },
+    {
+      "path": "OBJ/Buildings/Park_N1.mtl",
+      "sha256": "df29536cffa5ac30b0c89391d0be6f238da9a4d971e2fb4cf6c54ce8b1ed9bac",
+      "bytes": 2054
+    },
+    {
+      "path": "OBJ/Buildings/Park_N1.obj",
+      "sha256": "de43d5db164b7907f0fc8f1f9ae94a86196bc8a75f90085af5627f79857445a7",
+      "bytes": 30304
+    },
+    {
+      "path": "OBJ/Buildings/Park_N2.mtl",
+      "sha256": "29f4d06c5dd587e1382afd55fbe2841ca376a7cc3d7c9591479d226f01ef98d7",
+      "bytes": 3047
+    },
+    {
+      "path": "OBJ/Buildings/Park_N2.obj",
+      "sha256": "9f125316d029b2e18619358ab113703444db5e9472d887f1e46637662abb57dc",
+      "bytes": 47924
+    },
+    {
+      "path": "OBJ/Buildings/Park_N3.mtl",
+      "sha256": "5e499a42b144e21efbd792b626587372de584b9b13832096b4a3eb5333d2b421",
+      "bytes": 3248
+    },
+    {
+      "path": "OBJ/Buildings/Park_N3.obj",
+      "sha256": "a68a1070a16a6c67cd5092072e728d036d24b86452a46a5d44433cbfc8ff3a5b",
+      "bytes": 60091
+    },
+    {
+      "path": "OBJ/Buildings/Park_N4.mtl",
+      "sha256": "64afb473a1ae921a9b137ee83b8a120f4e5901d38cd53eca4edb0014874bfe87",
+      "bytes": 3444
+    },
+    {
+      "path": "OBJ/Buildings/Park_N4.obj",
+      "sha256": "f02991052149badfef4b59dd0f2001979765c07709f07daaf06d3671f6f9b08f",
+      "bytes": 78766
+    },
+    {
+      "path": "OBJ/Buildings/Police_N1.mtl",
+      "sha256": "0c5aa925fcc4928f8b2b924c6aa43484e0462f53c2d5c801db143d5b754b5e15",
+      "bytes": 2466
+    },
+    {
+      "path": "OBJ/Buildings/Police_N1.obj",
+      "sha256": "dea2a1b39e36aede20f2a7b2b05bde2457493319d1d43ff8b71da12176e2de90",
+      "bytes": 31934
+    },
+    {
+      "path": "OBJ/Buildings/Police_N2.mtl",
+      "sha256": "0d00cfabde3f92a8de3b57af354e109fdfef371a98245dc5b888811e4933393b",
+      "bytes": 2466
+    },
+    {
+      "path": "OBJ/Buildings/Police_N2.obj",
+      "sha256": "1b241ae75e909ff3175796fc6edbd3756712d0e2d0c0b9dff0fa8ca2f72e647a",
+      "bytes": 38667
+    },
+    {
+      "path": "OBJ/Buildings/Recycling_N1.mtl",
+      "sha256": "f6286a620add67932adc166713b826f2dfa7890863f806063579ad2a17ab30f9",
+      "bytes": 3103
+    },
+    {
+      "path": "OBJ/Buildings/Recycling_N1.obj",
+      "sha256": "89c1814096b95bd503f4cf3bd53455eee5ee96e004c80e6040b34c0b19b23508",
+      "bytes": 28356
+    },
+    {
+      "path": "OBJ/Buildings/Recycling_N2.mtl",
+      "sha256": "c8d326c6b8cb4aade33de30a3d7be7559ff73b03bb1cf3dff2b0242e8a569160",
+      "bytes": 3103
+    },
+    {
+      "path": "OBJ/Buildings/Recycling_N2.obj",
+      "sha256": "5ccc6c147b563b4df69e59d2edad6034918609b59de5c443961f84ee1687c9ee",
+      "bytes": 31395
+    },
+    {
+      "path": "OBJ/Buildings/Recycling_N3.mtl",
+      "sha256": "c3ba6c247a057c8e2d3f0f8575203a9ee9516fb9af8a1f5f1c29c98d6ca81f3e",
+      "bytes": 3710
+    },
+    {
+      "path": "OBJ/Buildings/Recycling_N3.obj",
+      "sha256": "5763febe96518ae617e35df0a50e71a20f2a2b882fc2c048677ac45de497f994",
+      "bytes": 44591
+    },
+    {
+      "path": "OBJ/Buildings/Residential_Block_N1.mtl",
+      "sha256": "aeaaf06989b9963fefd48a681c644fc6b4f892388265a40360134031b7d30db3",
+      "bytes": 2865
+    },
+    {
+      "path": "OBJ/Buildings/Residential_Block_N1.obj",
+      "sha256": "54830365be8ff3f387c3bd651ae723f3cd08ba767f7e0499d311620a5fe143a3",
+      "bytes": 37237
+    },
+    {
+      "path": "OBJ/Buildings/Residential_Block_N2.mtl",
+      "sha256": "606d46e6ee64a8cdbdd064e4c9c08f842821aa8a6ac1798f6cbc560d8102f264",
+      "bytes": 2865
+    },
+    {
+      "path": "OBJ/Buildings/Residential_Block_N2.obj",
+      "sha256": "8407a587e76bf6b49e8aa4db3dff9ab6093303837bdc589d6f9329d906e729c9",
+      "bytes": 46687
+    },
+    {
+      "path": "OBJ/Buildings/Residential_Block_N3.mtl",
+      "sha256": "5a77a3d9cb02ae4ca1d54dd1b22b317bdffdc1844389f5f65b043d9bfef45418",
+      "bytes": 3071
+    },
+    {
+      "path": "OBJ/Buildings/Residential_Block_N3.obj",
+      "sha256": "48cc83a2d738c2294becff42e98f370bb5b9acbc6686fbacd1decfec06c5ef56",
+      "bytes": 57886
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N1.mtl",
+      "sha256": "105f7853dca52e83d732aebb2a81f68e1bbf2b6f245c6a05b703722f6d5bf79a",
+      "bytes": 2457
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N1.obj",
+      "sha256": "9a74e5758eccb0f4544dc879bff7bf71468a862b88d859c3011639b566db570e",
+      "bytes": 17672
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N2.mtl",
+      "sha256": "853b239b14ca55a747711dcbb13770a7f6896f504aac03a4ccd80278fd4b7817",
+      "bytes": 2054
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N2.obj",
+      "sha256": "d26c83607d7e04406310273bcddfc29ce261bebb89376c525b63de8849bc3f69",
+      "bytes": 24702
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N3.mtl",
+      "sha256": "1627a6996833901336141b476878298917f078f8a9ad7cf3b2e18c426676c48c",
+      "bytes": 1858
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N3.obj",
+      "sha256": "33e1b899617ab6917de938f2daba64db2029f9e2c06af49a8399d2e04c1616b6",
+      "bytes": 25617
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N4.mtl",
+      "sha256": "c645a13595ea4570e6255dbe8a4800d3808549c2c52fc97847e71454b638bfe6",
+      "bytes": 1858
+    },
+    {
+      "path": "OBJ/Buildings/Residential_N4.obj",
+      "sha256": "420879d833100c861a9c9ac5d74fbfc1a30237c74efb9568ad7ff8c49216fa93",
+      "bytes": 40354
+    },
+    {
+      "path": "OBJ/Buildings/School_N1.mtl",
+      "sha256": "2ab8b698eb2090732c251837439c13266d493f8c054106202c4bfc7720c3c4ce",
+      "bytes": 2441
+    },
+    {
+      "path": "OBJ/Buildings/School_N1.obj",
+      "sha256": "c4032d4df6cd62a40ae400fba07827760784929531d4b183a3be16e5fec9ccd8",
+      "bytes": 28989
+    },
+    {
+      "path": "OBJ/Buildings/School_N2.mtl",
+      "sha256": "64b45e74192ea8c6c54a40fe3325d8e3b4e30c22deb2fc17c2958234847c0274",
+      "bytes": 2441
+    },
+    {
+      "path": "OBJ/Buildings/School_N2.obj",
+      "sha256": "1e3444572f50cf570452cb9c3c932424f1818b9f6e057716b6fbb010ad318e0b",
+      "bytes": 33368
+    },
+    {
+      "path": "OBJ/Buildings/Solar_N1.mtl",
+      "sha256": "955d7abd232274292281ff5a5737bd2511b5a5e53104abc90941bc8533f99e73",
+      "bytes": 2267
+    },
+    {
+      "path": "OBJ/Buildings/Solar_N1.obj",
+      "sha256": "9e2f2b31fb21e6938919c538c1ea1498d26523c180010a59219b584b076dfe3d",
+      "bytes": 23680
+    },
+    {
+      "path": "OBJ/Buildings/Solar_N2.mtl",
+      "sha256": "a123c9f30538fc83c34e2e7294be4e168db2c663746b3910f19c126f2d4dd757",
+      "bytes": 2267
+    },
+    {
+      "path": "OBJ/Buildings/Solar_N2.obj",
+      "sha256": "4121af6cafa9971fa5306f72968e618f8c8f4882b92c08ec58cb25d5c1f8da8b",
+      "bytes": 30202
+    },
+    {
+      "path": "OBJ/Buildings/Townhall_N1.mtl",
+      "sha256": "c64d85d019283da7e5da99245c16dc68d6c8a770baa7a28e60fb23341474dce3",
+      "bytes": 2477
+    },
+    {
+      "path": "OBJ/Buildings/Townhall_N1.obj",
+      "sha256": "56c5ca5bb7531951ef69f5b24ce37e6300778126ae84d53c531885f50570e5b8",
+      "bytes": 38116
+    },
+    {
+      "path": "OBJ/Buildings/Townhall_N2.mtl",
+      "sha256": "1bf014d771a0892fe3d4e05887ea15132f1b7fb5f5dc00d03add722a71e47118",
+      "bytes": 2477
+    },
+    {
+      "path": "OBJ/Buildings/Townhall_N2.obj",
+      "sha256": "7299fda2df7bb94206dcc8e4f371aa52cde8fe8ef33155506ed594f575ce891a",
+      "bytes": 49138
+    },
+    {
+      "path": "OBJ/Buildings/Townhall_N3.mtl",
+      "sha256": "f6f7994db7a8c06c469eadfa42fc676967ae1f7b87ce24d10ddbc77d8b75b515",
+      "bytes": 2465
+    },
+    {
+      "path": "OBJ/Buildings/Townhall_N3.obj",
+      "sha256": "b6d2247bd1fcad991c0654308a72116d0d1e22c2a84c4b0be77861daa7a7f717",
+      "bytes": 53721
+    },
+    {
+      "path": "OBJ/Buildings/Transit_N1.mtl",
+      "sha256": "01cea44e85e24f20cdba2707e8c6ac3f25f005381d8a8b961bb900d6e5d26a5d",
+      "bytes": 3256
+    },
+    {
+      "path": "OBJ/Buildings/Transit_N1.obj",
+      "sha256": "f7c33acc8e2c959895b25b13abe58a5ba3a4f5d9105876af218b92bc3b2a5ef6",
+      "bytes": 51697
+    },
+    {
+      "path": "OBJ/Buildings/Transit_N2.mtl",
+      "sha256": "81a853ed5c21396c1830554f95cdefb02a4de2f68b140b539a25ce34439c4b7a",
+      "bytes": 3654
+    },
+    {
+      "path": "OBJ/Buildings/Transit_N2.obj",
+      "sha256": "48891d714e528633cb7ee407ce2fb68baaf3658f786b456c7c58671e5f8faf48",
+      "bytes": 79911
+    },
+    {
+      "path": "OBJ/Buildings/Water_N1.mtl",
+      "sha256": "d2baa9a52ca46b6d313934cf04906e23b1ce915e853ab6662ebf03a0ae7660b7",
+      "bytes": 1676
+    },
+    {
+      "path": "OBJ/Buildings/Water_N1.obj",
+      "sha256": "02125bdb3c1f1d06426e86f74ee7dc3e1c787319436ef34f21c2d3f338b8e768",
+      "bytes": 19652
+    },
+    {
+      "path": "OBJ/Buildings/Water_N2.mtl",
+      "sha256": "eaca41514f94b739ec6c59bedbf4bf66c72abc007bdbadfa3ee3821120231216",
+      "bytes": 1676
+    },
+    {
+      "path": "OBJ/Buildings/Water_N2.obj",
+      "sha256": "18785d11ceb51604cae8a93c769eee3fb3890d0cd70a729e6ae34d758ef3df27",
+      "bytes": 25127
+    },
+    {
+      "path": "OBJ/Buildings/Wind_N1.mtl",
+      "sha256": "3ff260f40f2fe797422daa0db21e91f996f070424dae12dadef4b2f654a3b4e8",
+      "bytes": 1671
+    },
+    {
+      "path": "OBJ/Buildings/Wind_N1.obj",
+      "sha256": "6e5f77b23341561f600cb3a8592b4fd1af38fea49ff11a497ca7023846ed15f3",
+      "bytes": 26311
+    },
+    {
+      "path": "OBJ/Buildings/Wind_N2.mtl",
+      "sha256": "4252929f095e8d88ad8dc96d643e54ff4a49ba77edc650fafab18c7315dbba89",
+      "bytes": 1867
+    },
+    {
+      "path": "OBJ/Buildings/Wind_N2.obj",
+      "sha256": "78f1d3e1fa3f4a1613543dfdf79edebcd4994e88b2676218d45686b696f43289",
+      "bytes": 33042
+    },
+    {
+      "path": "OBJ/Roads/Bridge_N4.mtl",
+      "sha256": "ab5759e5de734abc354b6fc81105bdcbcdf9a40cb313a7f30e4a4ad930f61e55",
+      "bytes": 1698
+    },
+    {
+      "path": "OBJ/Roads/Bridge_N4.obj",
+      "sha256": "9de4cd00fc3abf715cdce5580cf5b52c6be20953ab276c45335c12e495906aaf",
+      "bytes": 42975
+    },
+    {
+      "path": "OBJ/Roads/Road_Corner_N4.mtl",
+      "sha256": "3e1321b7a9d8e36350b851afddb68f8327f893651ae6bb75945a4aed22a5c7c0",
+      "bytes": 1506
+    },
+    {
+      "path": "OBJ/Roads/Road_Corner_N4.obj",
+      "sha256": "a7aed9085cb6fa554ddc796067126debe66f77261dbec654f040dcb4bfd53b30",
+      "bytes": 15257
+    },
+    {
+      "path": "OBJ/Roads/Road_Cross_N4.mtl",
+      "sha256": "0470869961eb650afcba47b11eb97e7c1f0e2b9e876c80e5fb5d9a5d40f5739a",
+      "bytes": 1709
+    },
+    {
+      "path": "OBJ/Roads/Road_Cross_N4.obj",
+      "sha256": "0558a4c1c7b3c4fa78003bde1b6d5a6747d1b6b61b0fd0adea664437b19b30fd",
+      "bytes": 17145
+    },
+    {
+      "path": "OBJ/Roads/Road_End_N4.mtl",
+      "sha256": "9fd45f8781046e9d94fa93ce1250eddae2368beb848e1a3f84afb555ea64d3a0",
+      "bytes": 1503
+    },
+    {
+      "path": "OBJ/Roads/Road_End_N4.obj",
+      "sha256": "bb597787b646524966bba578f9e9b5440632d00b4ad7f7f1587c20d1ce4c9f81",
+      "bytes": 11134
+    },
+    {
+      "path": "OBJ/Roads/Road_Straight_N4.mtl",
+      "sha256": "5e361c636d08373848128ed36e6b46b473cc61fc0cc82e56fa1e4355d7b17a9c",
+      "bytes": 1311
+    },
+    {
+      "path": "OBJ/Roads/Road_Straight_N4.obj",
+      "sha256": "5f82168f754a493fc9b4c43cfc6390601ba7597869081f857ec941b87a95fe61",
+      "bytes": 7708
+    },
+    {
+      "path": "OBJ/Roads/Road_T_N4.mtl",
+      "sha256": "269b5f0de830b119f4dfc416593ace53e667ad28dc8558bbdd70d517cd2f4bb8",
+      "bytes": 1705
+    },
+    {
+      "path": "OBJ/Roads/Road_T_N4.obj",
+      "sha256": "14ed125c5db9191a1087e38f969534fe5b75839a936bbdfed2aa902f6ccec4ef",
+      "bytes": 13061
+    },
+    {
+      "path": "OBJ/Terrain/Ground_Locked_A.mtl",
+      "sha256": "7597a2211f3f28a4b61e0ad904821608ec275d7fa628e2cc7fe99cf7d0977b18",
+      "bytes": 489
+    },
+    {
+      "path": "OBJ/Terrain/Ground_Locked_A.obj",
+      "sha256": "25204324c908ad080032693f7073c69cb5349adb20a3a9ffd8dfe9e40f02f209",
+      "bytes": 887
+    },
+    {
+      "path": "OBJ/Terrain/Ground_Urban_A.mtl",
+      "sha256": "0faab7a4b8116dc504b41ed1a6ced3fb06288f376d0298e0e34767aceb2b285b",
+      "bytes": 484
+    },
+    {
+      "path": "OBJ/Terrain/Ground_Urban_A.obj",
+      "sha256": "73dce97e8657d028c6983b435be7587273cb5c9335871d1de1dfd20d4e996add",
+      "bytes": 883
+    },
+    {
+      "path": "OBJ/Terrain/River_Tile.mtl",
+      "sha256": "7c710e96a7d6decf06d717181735d5f0ce1b4e205a420680d066e13c2693db0d",
+      "bytes": 686
+    },
+    {
+      "path": "OBJ/Terrain/River_Tile.obj",
+      "sha256": "671547c3d539e6f0faf21459d96b4c35dfea02178525be5f63c8ea6c1c199750",
+      "bytes": 1062
+    },
+    {
+      "path": "OBJ/Terrain/Rock.mtl",
+      "sha256": "c6422decf03cd6181457d089b4449d2edc8e6036cda9e98169b1ed2e54eabfe8",
+      "bytes": 474
+    },
+    {
+      "path": "OBJ/Terrain/Rock.obj",
+      "sha256": "e8f6062138f4e22a6f7ba4122c5ae9652fe2a93b60853f3970959e2a048c476e",
+      "bytes": 2547
+    },
+    {
+      "path": "OBJ/Terrain/Rock_B.mtl",
+      "sha256": "689a2f4238139709979e4e9d50152614795a829299cc947f288d04c2cdeb099e",
+      "bytes": 486
+    },
+    {
+      "path": "OBJ/Terrain/Rock_B.obj",
+      "sha256": "102e99a9d44825f1d971af34ef40aa001018607a331119dcdc07322281a821f5",
+      "bytes": 4006
+    },
+    {
+      "path": "OBJ/Terrain/Tree_Dark.mtl",
+      "sha256": "225e870df69ff209edb415c918fe224b0ed73605534f81104a445f5a6519aece",
+      "bytes": 679
+    },
+    {
+      "path": "OBJ/Terrain/Tree_Dark.obj",
+      "sha256": "c8d0944a8db283865dbf11fea08665fdda3dd16fbaab6f2986d9bbc34cd0bce1",
+      "bytes": 14357
+    },
+    {
+      "path": "OBJ/Terrain/Tree_Fresh.mtl",
+      "sha256": "c426b9f0c4be5e3843fc648be70cddceee79db91db08b2e4c975e73b33c12713",
+      "bytes": 680
+    },
+    {
+      "path": "OBJ/Terrain/Tree_Fresh.obj",
+      "sha256": "5fdb26a4917f0ada204f6cc6ecb134c187f40cd4c3d1b3361034c9b663a75b2d",
+      "bytes": 11781
+    },
+    {
+      "path": "OBJ/Terrain/Tree_Light.mtl",
+      "sha256": "21ef15e35493832f2ad7ff45dc4e494ab4668218e2439c98e33b3e654de35e6d",
+      "bytes": 680
+    },
+    {
+      "path": "OBJ/Terrain/Tree_Light.obj",
+      "sha256": "bc743e86daf271b851906955872136a75c06ec1f8d0dfd850780615f9d046bc8",
+      "bytes": 10457
+    },
+    {
+      "path": "OBJ/Vehicles/Ambulance.mtl",
+      "sha256": "2c762850b52f1cfe4bfcf0eafb27cd13579b13b30329afb3be672b577c128cd0",
+      "bytes": 2275
+    },
+    {
+      "path": "OBJ/Vehicles/Ambulance.obj",
+      "sha256": "fdf8c1082e4acf48ccf90f5b9773528eec1ea15dd62764784ea7fb9d18287cfc",
+      "bytes": 22029
+    },
+    {
+      "path": "OBJ/Vehicles/Bus.mtl",
+      "sha256": "c520a873f890c9fdaa8436f9d12a9897b68e73c69ae957989cf2b9c1970953da",
+      "bytes": 2056
+    },
+    {
+      "path": "OBJ/Vehicles/Bus.obj",
+      "sha256": "9fcc946d9d43d36b2c8cee79f97355f6d3c02132aad9ec21f6f8a3eb06df39aa",
+      "bytes": 17433
+    },
+    {
+      "path": "OBJ/Vehicles/Car_Blue.mtl",
+      "sha256": "383e47d6fb467272c1704a6f06141be35d33a530528ddc8bd0d8f3f54f2b5415",
+      "bytes": 1675
+    },
+    {
+      "path": "OBJ/Vehicles/Car_Blue.obj",
+      "sha256": "d8d4e4c0f7af71a51f3082d5401ab1f3677c3cc057aaa5f69e46029e9066820c",
+      "bytes": 19144
+    },
+    {
+      "path": "OBJ/Vehicles/Car_Coral.mtl",
+      "sha256": "a1c11c2b218c93477d82d9a8621f25a1bbd10e81cc75e8f89eb9851c6fc1e27b",
+      "bytes": 1870
+    },
+    {
+      "path": "OBJ/Vehicles/Car_Coral.obj",
+      "sha256": "7b9a7b28ddeac9fd28ecc493a0ba0f329101caf54efa8424f8f586fbcf93addd",
+      "bytes": 19690
+    },
+    {
+      "path": "OBJ/Vehicles/Fire_Truck.mtl",
+      "sha256": "c1f6c899197ca3612c9afe49be5300658018b5c9784b6a63c11380e26bd1401f",
+      "bytes": 2070
+    },
+    {
+      "path": "OBJ/Vehicles/Fire_Truck.obj",
+      "sha256": "3765671ab3fec60e78dfd7bdef91be131506e7dd9e531958873660aaa2f8a552",
+      "bytes": 21825
+    },
+    {
+      "path": "OBJ/Vehicles/Freight_Truck_Blue.mtl",
+      "sha256": "2a835254ea26feef693344e17f0816fd0a0e398fe294a69639187524d18da7a4",
+      "bytes": 1884
+    },
+    {
+      "path": "OBJ/Vehicles/Freight_Truck_Blue.obj",
+      "sha256": "e4e5275abbf095d51a5a30122fa0e62cbafa785475dac394f27c0411f9c40e05",
+      "bytes": 22655
+    },
+    {
+      "path": "OBJ/Vehicles/Police_Car.mtl",
+      "sha256": "e98582fb40a92c959030daf1ba9177fc8982fc0c18ffab5551f444ddadd9b7d8",
+      "bytes": 2260
+    },
+    {
+      "path": "OBJ/Vehicles/Police_Car.obj",
+      "sha256": "1e0ab4633cb79c3b2f8537d985c53f151549fd44fab0d22ebe94c8ec4c787c9a",
+      "bytes": 19835
+    },
+    {
+      "path": "OBJ/Vehicles/Recycling_Truck.mtl",
+      "sha256": "5726047bbaebfd017856e524493244c814a92d47a51de2448f872d76a759d899",
+      "bytes": 2304
+    },
+    {
+      "path": "OBJ/Vehicles/Recycling_Truck.obj",
+      "sha256": "ea7cdd35f07d3b2e04e37baffbbd9b69a9ed4aae5a8373277c83f4c746c773b8",
+      "bytes": 22851
+    },
+    {
+      "path": "README.txt",
+      "sha256": "2bbb710fe96299f32ec1976774f049609889a853ee039261b4749813a0760b11",
+      "bytes": 1093
+    },
+    {
+      "path": "USAGE_TERMS.json",
+      "sha256": "11c90fba4ad4b3f0553369f5eadce6f89294887a7c714eb462f49b598654f354",
+      "bytes": 851
+    }
+  ],
+  "license_file": "LICENSE.txt",
+  "usage_terms_file": "USAGE_TERMS.json",
+  "ai_notice_file": "AI_NOTICE.txt",
+  "license_summary": "Commercial end-product use permitted. Standalone resale, redistribution, re-upload, mirroring and sublicensing prohibited, including via AI, agents or automated intermediaries.",
+  "standalone_resale_allowed": false,
+  "standalone_redistribution_allowed": false,
+  "redistribution_via_ai_or_intermediary_allowed": false
+}

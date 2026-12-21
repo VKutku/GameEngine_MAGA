@@ -6,12 +6,13 @@ public class StaminaUI : MonoBehaviour
     [Header("UI Reference")]
     [SerializeField] private TextMeshProUGUI staminaText;
 
-   
-    public void UpdateStaminaText(float currentStamina)
+    private void Awake()
     {
         if (staminaText != null)
-        {
-            staminaText.text = "Stamina: " + Mathf.Round(currentStamina).ToString();
-        }
+            staminaText.gameObject.SetActive(false);
+    }
+
+    public void UpdateStaminaText(float currentStamina)
+    {
     }
 }

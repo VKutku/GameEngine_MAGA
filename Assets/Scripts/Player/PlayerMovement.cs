@@ -37,12 +37,21 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float slideEndSpeed = 4f;
     [SerializeField] private float slideDuration = 0.7f;
     [SerializeField] private float slideCooldown = 0.8f;
+
+    [Header("Fall Damage Settings")]
+    [SerializeField] private bool enableFallDamage = true;
+    [SerializeField, Min(1f)] private float minFallDamageHeight = 6f;
+    [SerializeField, Min(0f)] private float fallDamagePerMeter = 8f;
+    [SerializeField, Min(1f)] private float maxFallDamage = 100f;
     
     private bool isExhausted = false;
 
     private CharacterController controller;
     private MovementSystem inputActions;
     private StaminaUI staminaUI;
+    private PlayerHealth playerHealth;
+    private bool wasGrounded = true;
+    private float fallPeakY;
 
     private Vector2 moveInput;
     private Vector3 moveDirection;
@@ -57,12 +66,27 @@ public class PlayerMovement : MonoBehaviour
     private float targetRopeLength;
 
     public event Action OnHookEnd;
+    public float CurrentStamina => currentStamina;
+    public float MaxStamina => maxStamina;
+    public bool IsExhausted => isExhausted;
 
     private bool isSliding;
     private float slideTimer;
     private float nextSlideTime;
     private Vector3 slideDirection;
     private bool isHookClimbing;
+    private bool inputLocked;
+
+    public void SetInputLocked(bool locked)
+    {
+        inputLocked = locked;
+        if (locked)
+        {
+            moveInput = Vector2.zero;
+            isSprinting = false;
+            if (isHooked) StopHook();
+        }
+    }
     private float hookElapsedTime;
 
     public bool IsSliding => isSliding;
@@ -70,13 +94,21 @@ public class PlayerMovement : MonoBehaviour
     public bool IsHooked => isHooked;
     public float CurrentSpeed => velocity.magnitude;
 
+    public void ResetFallTracking()
+    {
+        wasGrounded = true;
+        fallPeakY = transform.position.y;
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
         staminaUI = GetComponent<StaminaUI>();
+        playerHealth = GetComponent<PlayerHealth>();
         inputActions = new MovementSystem();
         
         currentStamina = maxStamina;
+        fallPeakY = transform.position.y;
     }
 
     private void OnEnable()
@@ -97,6 +129,8 @@ public class PlayerMovement : MonoBehaviour
     {
         if (isHooked)
         {
+            fallPeakY = transform.position.y;
+            wasGrounded = false;
             HandleHookMovement();
             return;
         }
@@ -120,6 +154,29 @@ public class PlayerMovement : MonoBehaviour
     {
         isGrounded = controller.isGrounded;
 
+        if (!isGrounded)
+        {
+            if (wasGrounded)
+                fallPeakY = transform.position.y;
+            else if (transform.position.y > fallPeakY)
+                fallPeakY = transform.position.y;
+        }
+        else if (!wasGrounded)
+        {
+            if (enableFallDamage && playerHealth != null)
+            {
+                float fallDistance = fallPeakY - transform.position.y;
+                if (fallDistance > minFallDamageHeight)
+                {
+                    float damage = Mathf.Min(maxFallDamage, (fallDistance - minFallDamageHeight) * fallDamagePerMeter);
+                    playerHealth.TakeDamage(Mathf.Round(damage));
+                }
+            }
+            fallPeakY = transform.position.y;
+        }
+
+        wasGrounded = isGrounded;
+
         if (isGrounded && velocity.y <= 0f)
         {
             velocity.y = -2f;
@@ -136,6 +193,13 @@ public class PlayerMovement : MonoBehaviour
 
     private void ReadInput()
     {
+        if (inputLocked)
+        {
+            moveInput = Vector2.zero;
+            isSprinting = false;
+            return;
+        }
+
         moveInput = inputActions.Movement.Moving.ReadValue<Vector2>();
 
         isCrouching = inputActions.Movement.Crouch.IsPressed();
@@ -220,6 +284,8 @@ public class PlayerMovement : MonoBehaviour
     }
     private void OnJump(InputAction.CallbackContext context)
     {
+        if (inputLocked) return;
+
         if (isHooked)
         {
             if (hookElapsedTime >= minHookTimeForJumpBoost)
@@ -409,6 +475,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnCrouchPressed(InputAction.CallbackContext context)
     {
+        if (inputLocked) return;
         if (!isSprinting || !isGrounded || isHooked || isSliding) return;
         if (Time.time < nextSlideTime) return;
 
