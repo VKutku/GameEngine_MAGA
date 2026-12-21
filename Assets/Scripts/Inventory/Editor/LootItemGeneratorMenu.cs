@@ -95,6 +95,25 @@ public static class LootItemGeneratorMenu
         so.FindProperty("category").enumValueIndex = (int)spec.category;
         so.FindProperty("value").intValue = spec.value;
 
+        string keyCheck = !string.IsNullOrEmpty(spec.fileName)
+            ? spec.fileName
+            : System.IO.Path.GetFileNameWithoutExtension(path);
+        if (keyCheck == "Bandage")
+        {
+            so.FindProperty("healAmount").floatValue = 25f;
+            so.FindProperty("infiniteStaminaDuration").floatValue = 0f;
+        }
+        else if (keyCheck == "First_Aid_Kit")
+        {
+            so.FindProperty("healAmount").floatValue = 75f;
+            so.FindProperty("infiniteStaminaDuration").floatValue = 0f;
+        }
+        else if (keyCheck == "Adrenaline_Syringe")
+        {
+            so.FindProperty("healAmount").floatValue = 0f;
+            so.FindProperty("infiniteStaminaDuration").floatValue = 10f;
+        }
+
         if (!string.IsNullOrEmpty(spec.linkedWeaponPath))
         {
             WeaponData weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(spec.linkedWeaponPath);

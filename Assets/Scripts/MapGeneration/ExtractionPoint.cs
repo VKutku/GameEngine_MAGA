@@ -10,23 +10,27 @@ namespace LowPolyMapGen
         [SerializeField] private float idleLightIntensity = 2f;
         [SerializeField] private float activeLightIntensity = 7f;
 
+        public static ExtractionPoint ActivePoint { get; private set; }
+
         public bool IsPlayerInside { get; private set; }
         public string PointName => pointName;
 
         public event Action<ExtractionPoint> OnPlayerEntered;
         public event Action<ExtractionPoint> OnPlayerExited;
 
-        private GUIStyle _titleStyle;
-        private GUIStyle _subStyle;
-
         public void Initialize(string label, Light lightRef)
         {
             pointName = label;
             indicatorLight = lightRef;
             if (indicatorLight != null)
-            {
                 indicatorLight.intensity = idleLightIntensity;
-            }
+        }
+
+        private void OnDisable()
+        {
+            IsPlayerInside = false;
+            if (ActivePoint == this)
+                ActivePoint = null;
         }
 
         private void Update()
@@ -45,6 +49,7 @@ namespace LowPolyMapGen
             if (!IsPlayer(other)) return;
 
             IsPlayerInside = true;
+            ActivePoint = this;
             OnPlayerEntered?.Invoke(this);
         }
 
@@ -53,47 +58,14 @@ namespace LowPolyMapGen
             if (!IsPlayer(other)) return;
 
             IsPlayerInside = false;
+            if (ActivePoint == this)
+                ActivePoint = null;
             OnPlayerExited?.Invoke(this);
         }
 
         private static bool IsPlayer(Collider other)
         {
             return other.CompareTag("Player") || other.GetComponentInParent<PlayerMovement>() != null;
-        }
-
-        private void OnGUI()
-        {
-            if (!IsPlayerInside) return;
-
-            if (_titleStyle == null)
-            {
-                _titleStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontSize = 22,
-                    fontStyle = FontStyle.Bold
-                };
-                _titleStyle.normal.textColor = new Color(0.25f, 1f, 0.45f);
-            }
-
-            if (_subStyle == null)
-            {
-                _subStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontSize = 14
-                };
-                _subStyle.normal.textColor = Color.white;
-            }
-
-            float boxW = 340f;
-            float boxH = 74f;
-            float boxX = (Screen.width - boxW) * 0.5f;
-            float boxY = Screen.height - 140f;
-
-            GUI.Box(new Rect(boxX, boxY, boxW, boxH), "");
-            GUI.Label(new Rect(boxX, boxY + 10f, boxW, 30f), "EXTRACTION POINT", _titleStyle);
-            GUI.Label(new Rect(boxX, boxY + 42f, boxW, 24f), $"{pointName} — Exit Zone", _subStyle);
         }
     }
 }

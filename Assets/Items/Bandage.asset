@@ -30,3 +30,5 @@ MonoBehaviour:
   - amount: 5
     chance: 50
   linkedWeapon: {fileID: 0}
+  healAmount: 25
+  infiniteStaminaDuration: 0

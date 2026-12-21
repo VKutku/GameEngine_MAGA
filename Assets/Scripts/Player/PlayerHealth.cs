@@ -44,6 +44,16 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    public bool Heal(float amount)
+    {
+        if (isDead || amount <= 0f || currentHealth >= maxHealth) return false;
+
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0f, maxHealth);
+        Debug.Log($"[PLAYER] Healed +{amount} | Current HP: {currentHealth} / {maxHealth}");
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        return true;
+    }
+
     private void Die()
     {
         if (isDead) return;

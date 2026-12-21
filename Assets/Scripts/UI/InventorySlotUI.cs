@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public enum SlotContainerType { Inventory, Chest, Equipment }
+public enum SlotContainerType { Inventory, Chest, Equipment, MedicalSlot }
 
 public class InventorySlotUI : MonoBehaviour,
     IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler,
