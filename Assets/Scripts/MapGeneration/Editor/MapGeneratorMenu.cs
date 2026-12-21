@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace LowPolyMapGen.Editor
@@ -51,57 +53,128 @@ namespace LowPolyMapGen.Editor
             Undo.RegisterCreatedObjectUndo(cityObj, "Create Fresh CityMapGenerator");
             CityMapGenerator city = cityObj.AddComponent<CityMapGenerator>();
 
-            // Ensure a bright, crisp sunny Directional Light exists
-            Light sun = Object.FindAnyObjectByType<Light>();
-            if (sun == null)
-            {
-                GameObject sunObj = new GameObject("Directional Light");
-                sun = sunObj.AddComponent<Light>();
-                sun.type = LightType.Directional;
-            }
-            if (sun.type == LightType.Directional)
-            {
-                sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
-                sun.color = new Color(1.0f, 0.97f, 0.90f);
-                sun.intensity = 1.25f;
-                sun.shadows = LightShadows.Soft;
-            }
+            SetupNightAtmosphereAndVolume(activeScene);
 
-            // 1. Bind curated DOLLHOUSE furniture + CityBuilder vehicles/parks/skyscrapers
             AutoBindCityAssets(city);
 
-            // 2. Create/assign LootChest prefab & Zombie prefabs
             EnsureLootChestAndZombies(out GameObject chestPrefab, out GameObject[] zombies);
+            GameObject normalChest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/MapGen/Chest_Normal.prefab");
+            GameObject militaryChest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/MapGen/Chest_Military.prefab");
+            GameObject medicalChest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/MapGen/Chest_Medical.prefab");
+            GameObject manholePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/FastMesh/Prefabs/Road/ManholeCover.prefab");
+
             city.gridWidth = 17;
             city.gridDepth = 17;
             city.parkedVehicleCount = 28;
-            city.lootChestPrefab = chestPrefab;
+            city.lootChestPrefab = normalChest != null ? normalChest : chestPrefab;
+            city.militaryChestPrefab = militaryChest;
+            city.medicalChestPrefab = medicalChest;
             city.maxLootChests = 45;
             city.zombiePrefabs = zombies;
             city.zombieCount = 38;
+            city.extractionPointPrefab = manholePrefab;
+            city.maxExtractionPoints = 3;
 
-            // 3. Ensure Playtest Player with GrapplingHook + Canvas
             GameObject player = EnsurePlaytestPlayer(activeScene);
             if (player != null)
             {
                 city.playerTransform = player.transform;
                 city.teleportPlayerOnGenerate = true;
+                SetupRainVFXOnPlayer(player);
             }
 
             DisableLegacySceneHelpers(activeScene, player);
 
             city.showHUD = false;
+            city.randomizeOnStart = true;
             city.buildNavMeshOnGenerate = true;
-            city.GenerateRandomCity();
-
-            if (player != null)
-                city.TeleportPlayerToSpawn();
 
             EditorUtility.SetDirty(city);
             EditorSceneManager.MarkSceneDirty(activeScene);
             Selection.activeGameObject = city.gameObject;
 
-            Debug.Log("[CityMapGen] Fresh Organic City Playtest ready! Press Play -> 1: Rifle, 2: Pistol, 3: Melee, 4: Grapple Hook, E: Open Chest, F1: Seed HUD, F5: New Random City.");
+            Debug.Log("[CityMapGen] Night/Rain City Playtest ready! Press Play to generate the full city automatically.");
+        }
+
+        private static void SetupNightAtmosphereAndVolume(Scene scene)
+        {
+            Material nightSky = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/M_NightSkybox.mat");
+            if (nightSky != null)
+                RenderSettings.skybox = nightSky;
+
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.08f, 0.11f, 0.17f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.04f, 0.06f, 0.11f);
+            RenderSettings.fogDensity = 0.013f;
+
+            Light moon = Object.FindAnyObjectByType<Light>();
+            if (moon == null)
+            {
+                GameObject moonObj = new GameObject("Directional Light");
+                moon = moonObj.AddComponent<Light>();
+                moon.type = LightType.Directional;
+            }
+            if (moon.type == LightType.Directional)
+            {
+                moon.transform.rotation = Quaternion.Euler(46f, -32f, 0f);
+                moon.color = new Color(0.56f, 0.69f, 0.96f);
+                moon.intensity = 0.30f;
+                moon.shadows = LightShadows.Soft;
+            }
+
+            Volume existingVol = Object.FindAnyObjectByType<Volume>();
+            if (existingVol == null)
+            {
+                GameObject volObj = new GameObject("Global Volume");
+                existingVol = volObj.AddComponent<Volume>();
+            }
+            existingVol.isGlobal = true;
+            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Scenes/City_Playtest/Global Volume Profile.asset");
+            if (profile != null)
+                existingVol.sharedProfile = profile;
+        }
+
+        private static void SetupRainVFXOnPlayer(GameObject player)
+        {
+            if (player == null) return;
+            Transform existing = player.transform.Find("RainVFX");
+            if (existing != null) Object.DestroyImmediate(existing.gameObject);
+
+            GameObject rainObj = new GameObject("RainVFX");
+            rainObj.transform.SetParent(player.transform, false);
+            rainObj.transform.localPosition = new Vector3(0f, 14f, 0f);
+            rainObj.transform.localRotation = Quaternion.Euler(96f, 0f, 0f);
+
+            ParticleSystem ps = rainObj.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.startLifetime = 0.9f;
+            main.startSpeed = 24f;
+            main.startSize = 0.06f;
+            main.startColor = new Color(0.75f, 0.85f, 1f, 0.55f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 900;
+
+            var emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 450f;
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(36f, 36f, 2f);
+
+            ParticleSystemRenderer psr = rainObj.GetComponent<ParticleSystemRenderer>();
+            psr.renderMode = ParticleSystemRenderMode.Stretch;
+            psr.velocityScale = 0.04f;
+            psr.lengthScale = 6f;
+
+            Material rainMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/VFX/M_VFX_Rain.mat");
+            if (rainMat != null)
+                psr.sharedMaterial = rainMat;
         }
 
         [MenuItem("Tools/City Map/Apply Larger Map & More Chests (Current Scene)", false, 3)]
@@ -808,12 +881,39 @@ namespace LowPolyMapGen.Editor
                 if (maskProp != null && grappleLayer >= 0)
                     maskProp.intValue = 1 << grappleLayer;
 
+                SerializedProperty clipProp = so.FindProperty("grappleLaunchClip");
+                if (clipProp != null && clipProp.objectReferenceValue == null)
+                    clipProp.objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Weapons/SFX_GraplingHook.wav");
+
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
             Camera playerCam = player.GetComponentInChildren<Camera>(true);
-            if (playerCam != null && playerCam.farClipPlane < 1000f)
-                playerCam.farClipPlane = 1000f;
+            if (playerCam != null)
+            {
+                if (playerCam.farClipPlane < 1000f)
+                    playerCam.farClipPlane = 1000f;
+
+                UniversalAdditionalCameraData camData = playerCam.GetComponent<UniversalAdditionalCameraData>();
+                if (camData == null) camData = playerCam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+                camData.renderPostProcessing = true;
+            }
+
+            PlayerFlashlight flashlight = player.GetComponent<PlayerFlashlight>();
+            if (flashlight == null)
+                flashlight = player.AddComponent<PlayerFlashlight>();
+
+            SerializedObject flSo = new SerializedObject(flashlight);
+            if (playerCam != null)
+            {
+                SerializedProperty camProp = flSo.FindProperty("playerCamera");
+                if (camProp != null && camProp.objectReferenceValue == null)
+                    camProp.objectReferenceValue = playerCam.transform;
+            }
+            SerializedProperty modelProp = flSo.FindProperty("flashlightModelPrefab");
+            if (modelProp != null && modelProp.objectReferenceValue == null)
+                modelProp.objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Devtricked/LPGHP/URP/Prefabs/Flashlight.prefab");
+            flSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void DisableLegacySceneHelpers(Scene targetScene, GameObject player)
