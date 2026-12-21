@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
@@ -45,6 +46,8 @@ public class ZombieAI : MonoBehaviour
     public float LoseTargetRange => loseTargetRange;
     public float AttackRange => attackRange;
     public bool HasValidTarget => target != null && (targetHealth == null || !targetHealth.IsDead);
+    public bool IsChasing => StateMachine != null && (StateMachine.CurrentState == ChaseState || StateMachine.CurrentState == CrawlState);
+    public event Action OnAttacked;
 
     private PlayerHealth targetHealth;
     private float nextAttackTime = 0f;
@@ -164,6 +167,8 @@ public class ZombieAI : MonoBehaviour
     public void PerformAttack()
     {
         nextAttackTime = Time.time + attackCooldown;
+
+        OnAttacked?.Invoke();
 
         if (Health.HasNoArms)
         {

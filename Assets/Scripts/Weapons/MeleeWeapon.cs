@@ -40,6 +40,7 @@ public class MeleeWeapon : MonoBehaviour
     private bool reverseNextSwing;
     private Coroutine swingRoutine;
     private WaitForSeconds hitStopWait;
+    private AudioSource audioSource;
 
     private void Awake()
     {
@@ -53,6 +54,14 @@ public class MeleeWeapon : MonoBehaviour
         {
             hitStopWait = new WaitForSeconds(hitStopDuration);
         }
+
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
     }
 
     private void OnEnable()
@@ -60,6 +69,11 @@ public class MeleeWeapon : MonoBehaviour
         reverseNextSwing = false;
         nextAttackTime = Mathf.Max(nextAttackTime, Time.time + equipDuration);
         swingRoutine = StartCoroutine(EquipRoutine());
+
+        if (Time.time > 0.1f && weaponData != null)
+        {
+            PlayClip(weaponData.EquipClip, weaponData.SecondaryVolume, false);
+        }
 
         if (fireAction != null)
         {
@@ -113,6 +127,8 @@ public class MeleeWeapon : MonoBehaviour
 
         if (Physics.SphereCast(ray, weaponData.HitRadius, out RaycastHit hit, weaponData.Range, hitLayers, QueryTriggerInteraction.Ignore))
         {
+            PlayClip(weaponData.HitClip, weaponData.AttackVolume, true);
+
             ZombieLimb limb = hit.collider.GetComponent<ZombieLimb>();
             if (limb != null)
             {
@@ -169,6 +185,7 @@ public class MeleeWeapon : MonoBehaviour
 
         // 2. Fast Slash + Hit at sweet spot
         elapsed = 0f;
+        PlayClip(weaponData.AttackClip, weaponData.AttackVolume, true);
         bool hasDealtHit = false;
         while (elapsed < slashDuration)
         {
@@ -233,5 +250,13 @@ public class MeleeWeapon : MonoBehaviour
         transform.localPosition = initialLocalPos;
         transform.localRotation = initialLocalRot;
         swingRoutine = null;
+    }
+
+    private void PlayClip(AudioClip clip, float volume, bool randomizePitch)
+    {
+        if (clip == null || audioSource == null) return;
+
+        audioSource.pitch = randomizePitch ? Random.Range(0.94f, 1.06f) : 1f;
+        audioSource.PlayOneShot(clip, volume);
     }
 }

@@ -51,6 +51,7 @@ public class FirearmWeapon : MonoBehaviour
     public event Action<bool> OnReloadStateChanged;
 
     private PlayerInventory playerInventory;
+    private AudioSource audioSource;
     private int currentAmmo;
     private float nextFireTime;
     private bool isReloading;
@@ -75,16 +76,19 @@ public class FirearmWeapon : MonoBehaviour
         {
             currentAmmo = weaponData.MagazineSize;
             trailPoints = new Vector3[weaponData.PelletsPerShot * 2];
-            if (weaponData != null)
-                {
-                    currentAmmo = weaponData.MagazineSize;
-                    trailPoints = new Vector3[weaponData.PelletsPerShot * 2];
-                    animatedTrailPoints = new Vector3[weaponData.PelletsPerShot * 2];
-                }
+            animatedTrailPoints = new Vector3[weaponData.PelletsPerShot * 2];
         }
 
         initialLocalPos = transform.localPosition;
         initialLocalRot = transform.localRotation;
+
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
     }
 
     private void OnEnable()
@@ -175,13 +179,18 @@ public class FirearmWeapon : MonoBehaviour
 
         if (currentAmmo <= 0)
         {
-            TryStartReload();
+            if (!TryStartReload())
+            {
+                nextFireTime = Time.time + 0.25f;
+                PlayOneShotClip(weaponData.EmptyClip, weaponData.SecondaryVolume, false);
+            }
             return;
         }
 
         nextFireTime = Time.time + weaponData.FireRate;
         currentAmmo--;
         Shoot();
+        PlayOneShotClip(weaponData.AttackClip, weaponData.AttackVolume, true);
 
         if (muzzleFlash != null)
         {
@@ -261,10 +270,10 @@ public class FirearmWeapon : MonoBehaviour
         return new Ray(centerRay.origin, spreadDir);
     }
 
-    public void TryStartReload()
+    public bool TryStartReload()
     {
-        if (weaponData == null || isReloading) return;
-        if (currentAmmo >= weaponData.MagazineSize) return;
+        if (weaponData == null || isReloading) return false;
+        if (currentAmmo >= weaponData.MagazineSize) return false;
 
         if (weaponData.AmmoItem != null)
         {
@@ -272,11 +281,12 @@ public class FirearmWeapon : MonoBehaviour
             if (availableReserve <= 0)
             {
                 Debug.Log($"[WEAPON: {weaponData.WeaponName}] Out of reserve ammo!");
-                return;
+                return false;
             }
         }
 
         reloadRoutine = StartCoroutine(ReloadRoutine());
+        return true;
     }
 
     private IEnumerator ReloadRoutine()
@@ -289,9 +299,12 @@ public class FirearmWeapon : MonoBehaviour
             weaponAnimator.SetTrigger(ReloadAnimHash);
         }
 
+        PlayReloadClip();
         Debug.Log($"[WEAPON: {weaponData.WeaponName}] Reloading ({weaponData.ReloadTime}s)...");
 
         yield return new WaitForSeconds(weaponData.ReloadTime);
+
+        StopReloadClip();
 
         int ammoNeeded = weaponData.MagazineSize - currentAmmo;
 
@@ -329,6 +342,7 @@ public class FirearmWeapon : MonoBehaviour
             weaponAnimator.ResetTrigger(ReloadAnimHash);
         }
 
+        StopReloadClip();
         isReloading = false;
         OnReloadStateChanged?.Invoke(false);
     }
@@ -457,5 +471,36 @@ public class FirearmWeapon : MonoBehaviour
         nextFireTime = Mathf.Max(nextFireTime, equipFinishTime);
         transform.localPosition = initialLocalPos + equipStartPosOffset;
         transform.localRotation = Quaternion.Euler(equipStartRotOffset) * initialLocalRot;
+
+        if (Time.time > 0.1f && weaponData != null)
+        {
+            PlayOneShotClip(weaponData.EquipClip, weaponData.SecondaryVolume, false);
+        }
+    }
+
+    private void PlayOneShotClip(AudioClip clip, float volume, bool randomizePitch)
+    {
+        if (clip == null || audioSource == null) return;
+
+        audioSource.pitch = randomizePitch ? UnityEngine.Random.Range(0.96f, 1.04f) : 1f;
+        audioSource.PlayOneShot(clip, volume);
+    }
+
+    private void PlayReloadClip()
+    {
+        if (weaponData == null || weaponData.ReloadClip == null || audioSource == null) return;
+
+        audioSource.pitch = 1f;
+        audioSource.clip = weaponData.ReloadClip;
+        audioSource.volume = weaponData.SecondaryVolume;
+        audioSource.Play();
+    }
+
+    private void StopReloadClip()
+    {
+        if (audioSource != null && audioSource.isPlaying && weaponData != null && audioSource.clip == weaponData.ReloadClip)
+        {
+            audioSource.Stop();
+        }
     }
 }
