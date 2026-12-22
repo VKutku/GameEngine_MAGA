@@ -15,9 +15,9 @@ MonoBehaviour:
   weaponName: Axe
   category: 2
   weaponPrefab: {fileID: 5990828565573044020, guid: 7e38b820798f2b745be2cbb4465bf9ce, type: 3}
-  damage: 48
-  fireRate: 0.8
-  range: 2.3
+  damage: 72
+  fireRate: 0.78
+  range: 2.4
   fireMode: 1
   pelletsPerShot: 1
   spreadAngle: 0

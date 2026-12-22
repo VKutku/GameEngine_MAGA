@@ -69,6 +69,18 @@ public class PlayerMovement : MonoBehaviour
     public float CurrentStamina => currentStamina;
     public float MaxStamina => maxStamina;
     public bool IsExhausted => isExhausted;
+    public bool HasInfiniteStamina => infiniteStaminaTimer > 0f;
+    public float InfiniteStaminaRemaining => infiniteStaminaTimer;
+
+    private float infiniteStaminaTimer;
+
+    public void ActivateInfiniteStamina(float duration)
+    {
+        if (duration <= 0f) return;
+        infiniteStaminaTimer = Mathf.Max(infiniteStaminaTimer, duration);
+        currentStamina = maxStamina;
+        isExhausted = false;
+    }
 
     private bool isSliding;
     private float slideTimer;
@@ -211,6 +223,14 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleStamina()
     {
+        if (infiniteStaminaTimer > 0f)
+        {
+            infiniteStaminaTimer = Mathf.Max(0f, infiniteStaminaTimer - Time.deltaTime);
+            currentStamina = maxStamina;
+            isExhausted = false;
+            return;
+        }
+
         bool sprintInput = inputActions.Movement.Sprint.IsPressed();
         bool isMoving = moveInput.sqrMagnitude > 0f;
 
@@ -253,11 +273,13 @@ public class PlayerMovement : MonoBehaviour
 
     public bool CanSpendStamina(float amount)
     {
+        if (infiniteStaminaTimer > 0f) return true;
         return !isExhausted && currentStamina >= amount;
     }
 
     public bool TrySpendStamina(float amount)
     {
+        if (infiniteStaminaTimer > 0f) return true;
         if (!CanSpendStamina(amount)) return false;
 
         currentStamina = Mathf.Max(0f, currentStamina - amount);

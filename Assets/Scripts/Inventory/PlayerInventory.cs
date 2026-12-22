@@ -15,11 +15,13 @@ public class PlayerInventory : MonoBehaviour
     [SerializeField, Min(1)] private int gridColumns = 12;
     [SerializeField, Min(1)] private int gridRows = 12;
     [SerializeField] private List<Slot> slots = new List<Slot>();
+    [SerializeField] private Slot medicalSlot = new Slot();
 
     public int GridColumns => gridColumns;
     public int GridRows => gridRows;
     public int Capacity => gridColumns * gridRows;
     public IReadOnlyList<Slot> Slots => slots;
+    public Slot MedicalSlot => medicalSlot ?? (medicalSlot = new Slot());
 
     public event Action OnInventoryChanged;
 
@@ -147,7 +149,119 @@ public class PlayerInventory : MonoBehaviour
         for (int i = 0; i < slots.Count; i++)
             if (!slots[i].IsEmpty)
                 total += slots[i].item.Value * slots[i].amount;
+        if (medicalSlot != null && !medicalSlot.IsEmpty)
+            total += medicalSlot.item.Value * medicalSlot.amount;
         return total;
+    }
+
+    public bool EquipMedicalFromInventory(int invIndex)
+    {
+        Slot src = GetSlot(invIndex);
+        if (src == null || src.IsEmpty || src.item.Category != ItemCategory.Medical) return false;
+
+        Slot med = MedicalSlot;
+        if (med.IsEmpty)
+        {
+            med.item = src.item;
+            med.amount = src.amount;
+            src.item = null;
+            src.amount = 0;
+        }
+        else if (med.item == src.item && med.amount < med.item.MaxStackSize)
+        {
+            int moved = Mathf.Min(src.amount, med.item.MaxStackSize - med.amount);
+            med.amount += moved;
+            src.amount -= moved;
+            if (src.amount <= 0)
+            {
+                src.item = null;
+                src.amount = 0;
+            }
+        }
+        else
+        {
+            (med.item, src.item) = (src.item, med.item);
+            (med.amount, src.amount) = (src.amount, med.amount);
+        }
+
+        OnInventoryChanged?.Invoke();
+        return true;
+    }
+
+    public bool UnequipMedicalToInventory(int targetInvIndex)
+    {
+        Slot med = MedicalSlot;
+        if (med.IsEmpty) return false;
+
+        if (targetInvIndex < 0)
+        {
+            int added = AddItem(med.item, med.amount);
+            if (added <= 0) return false;
+            med.amount -= added;
+            if (med.amount <= 0)
+            {
+                med.item = null;
+                med.amount = 0;
+            }
+            OnInventoryChanged?.Invoke();
+            return true;
+        }
+
+        Slot dst = GetSlot(targetInvIndex);
+        if (dst == null) return false;
+
+        if (dst.IsEmpty)
+        {
+            dst.item = med.item;
+            dst.amount = med.amount;
+            med.item = null;
+            med.amount = 0;
+        }
+        else if (dst.item == med.item && dst.amount < dst.item.MaxStackSize)
+        {
+            int moved = Mathf.Min(med.amount, dst.item.MaxStackSize - dst.amount);
+            dst.amount += moved;
+            med.amount -= moved;
+            if (med.amount <= 0)
+            {
+                med.item = null;
+                med.amount = 0;
+            }
+        }
+        else if (dst.item.Category == ItemCategory.Medical)
+        {
+            (med.item, dst.item) = (dst.item, med.item);
+            (med.amount, dst.amount) = (dst.amount, med.amount);
+        }
+        else
+        {
+            return false;
+        }
+
+        OnInventoryChanged?.Invoke();
+        return true;
+    }
+
+    public void SetMedicalSlotDirect(ItemDefinition item, int amount)
+    {
+        Slot med = MedicalSlot;
+        med.item = (item != null && amount > 0) ? item : null;
+        med.amount = med.item != null ? amount : 0;
+        OnInventoryChanged?.Invoke();
+    }
+
+    public bool ConsumeOneFromMedicalSlot()
+    {
+        Slot med = MedicalSlot;
+        if (med.IsEmpty) return false;
+        med.amount--;
+        if (med.amount <= 0)
+        {
+            med.item = null;
+            med.amount = 0;
+        }
+        OnInventoryChanged?.Invoke();
+        return true;
     }
 
     public int ConsumeItem(ItemDefinition item, int amount)

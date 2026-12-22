@@ -15,8 +15,8 @@ MonoBehaviour:
   weaponName: Bat
   category: 2
   weaponPrefab: {fileID: 1451909338953122461, guid: 0cac5d51b59f7924db656418859e7483, type: 3}
-  damage: 36
-  fireRate: 0.65
+  damage: 48
+  fireRate: 0.62
   range: 2.5
   fireMode: 1
   pelletsPerShot: 1

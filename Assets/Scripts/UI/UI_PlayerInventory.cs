@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LowPolyMapGen;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,6 +12,7 @@ using UnityEngine.UI;
 public class PlayerInventoryUI : MonoBehaviour
 {
     [SerializeField] private Key inventoryKey = Key.I;
+    [SerializeField] private Key extractKey = Key.E;
     [SerializeField] private LootDatabase lootDatabase;
     [SerializeField] private Sprite frameSprite;
     [SerializeField] private Sprite slotSprite;
@@ -26,7 +28,7 @@ public class PlayerInventoryUI : MonoBehaviour
     private FirearmWeapon boundFirearm;
     private LootChest openChest;
     private bool isOpen;
-    private bool isTimeUpShown;
+    private bool isRaidEnded;
     private int relockCursorFrames;
 
     private Canvas uiCanvas;
@@ -39,8 +41,11 @@ public class PlayerInventoryUI : MonoBehaviour
 
     private GameObject timerPanel;
     private TextMeshProUGUI timerText;
-    private GameObject timeUpOverlay;
-    private TextMeshProUGUI timeUpValueText;
+    private GameObject resultOverlay;
+    private TextMeshProUGUI resultTitleText;
+    private TextMeshProUGUI resultReasonText;
+    private TextMeshProUGUI resultValueText;
+    private TextMeshProUGUI resultButtonText;
 
     private GameObject vitalsPanel;
     private RectTransform hpFillRect;
@@ -52,11 +57,11 @@ public class PlayerInventoryUI : MonoBehaviour
 
     private GameObject hotbarObj;
     private CanvasGroup hotbarCanvasGroup;
-    private readonly InventorySlotUI[] hotbarSlots = new InventorySlotUI[4];
-    private readonly Image[] hotbarIcons = new Image[4];
-    private readonly Image[] hotbarActiveFrames = new Image[4];
-    private readonly TextMeshProUGUI[] hotbarNames = new TextMeshProUGUI[4];
-    private readonly TextMeshProUGUI[] hotbarKeys = new TextMeshProUGUI[4];
+    private readonly InventorySlotUI[] hotbarSlots = new InventorySlotUI[5];
+    private readonly Image[] hotbarIcons = new Image[5];
+    private readonly Image[] hotbarActiveFrames = new Image[5];
+    private readonly TextMeshProUGUI[] hotbarNames = new TextMeshProUGUI[5];
+    private readonly TextMeshProUGUI[] hotbarKeys = new TextMeshProUGUI[5];
 
     private GameObject ammoPanel;
     private TextMeshProUGUI ammoCountText;
@@ -143,7 +148,11 @@ public class PlayerInventoryUI : MonoBehaviour
     private void OnEnable()
     {
         if (inventory != null) inventory.OnInventoryChanged += HandleInventoryChanged;
-        if (playerHealth != null) playerHealth.OnHealthChanged += HandleHealthChanged;
+        if (playerHealth != null)
+        {
+            playerHealth.OnHealthChanged += HandleHealthChanged;
+            playerHealth.OnPlayerDied += HandlePlayerDied;
+        }
         if (raidTimer != null)
         {
             raidTimer.OnTimerUpdated += HandleTimerUpdated;
@@ -159,7 +168,11 @@ public class PlayerInventoryUI : MonoBehaviour
     private void OnDisable()
     {
         if (inventory != null) inventory.OnInventoryChanged -= HandleInventoryChanged;
-        if (playerHealth != null) playerHealth.OnHealthChanged -= HandleHealthChanged;
+        if (playerHealth != null)
+        {
+            playerHealth.OnHealthChanged -= HandleHealthChanged;
+            playerHealth.OnPlayerDied -= HandlePlayerDied;
+        }
         if (raidTimer != null)
         {
             raidTimer.OnTimerUpdated -= HandleTimerUpdated;
@@ -182,7 +195,7 @@ public class PlayerInventoryUI : MonoBehaviour
 
     private void Update()
     {
-        if (isTimeUpShown) return;
+        if (isRaidEnded) return;
 
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
@@ -196,6 +209,28 @@ public class PlayerInventoryUI : MonoBehaviour
         {
             CloseAll();
         }
+        else if (!isOpen && kb.digit5Key.wasPressedThisFrame)
+        {
+            UseMedicalSlot();
+        }
+
+        ExtractionPoint activeExtract = ExtractionPoint.ActivePoint;
+        if (!isOpen && activeExtract != null)
+        {
+            promptObj.SetActive(true);
+            promptText.text = $"[{extractKey}]  EXTRACT";
+            promptText.color = new Color(0.24f, 0.94f, 0.46f);
+
+            if (kb[extractKey].wasPressedThisFrame)
+            {
+                ShowResultScreen(true, activeExtract.PointName.ToUpperInvariant());
+                return;
+            }
+        }
+        else if (!isOpen && promptObj.activeSelf && promptText.text.Contains("EXTRACT"))
+        {
+            promptObj.SetActive(false);
+        }
 
         if (hoverLabel.activeSelf && Mouse.current != null)
             hoverRect.position = Mouse.current.position.ReadValue() + new Vector2(14f, -14f);
@@ -203,7 +238,7 @@ public class PlayerInventoryUI : MonoBehaviour
         if (!isOpen && playerMovement != null)
             UpdateStaminaBar();
 
-        if (!isOpen && !isTimeUpShown)
+        if (!isOpen && !isRaidEnded)
         {
             if (relockCursorFrames > 0)
             {
@@ -221,14 +256,21 @@ public class PlayerInventoryUI : MonoBehaviour
 
     public void SetChestPrompt(LootChest nearbyChest, Key interactKey)
     {
-        bool show = !isOpen && !isTimeUpShown && nearbyChest != null;
+        if (!isOpen && !isRaidEnded && ExtractionPoint.ActivePoint != null)
+            return;
+
+        bool show = !isOpen && !isRaidEnded && nearbyChest != null;
         promptObj.SetActive(show);
-        if (show) promptText.text = $"[{interactKey}]  {nearbyChest.ChestTitle}";
+        if (show)
+        {
+            promptText.text = $"[{interactKey}]  {nearbyChest.ChestTitle}";
+            promptText.color = Color.white;
+        }
     }
 
     public void OpenChest(LootChest chest)
     {
-        if (chest == null || isTimeUpShown) return;
+        if (chest == null || isRaidEnded) return;
         if (openChest != null) openChest.OnChestChanged -= RefreshChest;
 
         openChest = chest;
@@ -296,9 +338,16 @@ public class PlayerInventoryUI : MonoBehaviour
             timerText.color = Color.white;
     }
 
-    private void HandleTimeUp()
+    private void HandleTimeUp() => ShowResultScreen(false, "TIME'S UP");
+
+    private void HandlePlayerDied() => ShowResultScreen(false, "YOU DIED");
+
+    private void ShowResultScreen(bool won, string reason)
     {
-        isTimeUpShown = true;
+        if (isRaidEnded) return;
+        isRaidEnded = true;
+
+        if (raidTimer != null) raidTimer.PauseTimer();
         if (isOpen) CloseAll();
         if (promptObj != null) promptObj.SetActive(false);
         if (vitalsPanel != null) vitalsPanel.SetActive(false);
@@ -308,15 +357,43 @@ public class PlayerInventoryUI : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        if (timeUpValueText != null && inventory != null)
-            timeUpValueText.text = $"LOST LOOT VALUE: ${inventory.GetTotalValue():N0}";
-        if (timeUpOverlay != null)
-            timeUpOverlay.SetActive(true);
+        int totalValue = inventory != null ? inventory.GetTotalValue() : 0;
+
+        if (resultTitleText != null)
+        {
+            resultTitleText.text = won ? "YOU WON" : "YOU LOST";
+            resultTitleText.color = won ? new Color(0.24f, 0.94f, 0.46f) : new Color(0.96f, 0.28f, 0.28f);
+        }
+
+        if (resultReasonText != null)
+            resultReasonText.text = reason;
+
+        if (resultValueText != null)
+        {
+            resultValueText.text = won
+                ? $"EARNED LOOT: ${totalValue:N0}"
+                : $"LOST LOOT: ${totalValue:N0}";
+            resultValueText.color = won ? new Color(0.98f, 0.80f, 0.16f) : new Color(0.75f, 0.80f, 0.86f);
+        }
+
+        if (resultButtonText != null)
+            resultButtonText.text = won ? "PLAY AGAIN" : "RESTART";
+
+        if (resultOverlay != null)
+            resultOverlay.SetActive(true);
     }
 
     private void OnRestartClicked()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    private void OnMainMenuClicked()
+    {
+        if (Application.CanStreamedLevelBeLoaded("MainMenu"))
+            SceneManager.LoadScene("MainMenu");
+        else
+            SceneManager.LoadScene(0);
     }
 
     private void HandleHealthChanged(float current, float max) => UpdateHealthBar(current, max);
@@ -341,6 +418,13 @@ public class PlayerInventoryUI : MonoBehaviour
     private void UpdateStaminaBar()
     {
         if (staminaFillRect == null || playerMovement == null) return;
+        if (playerMovement.HasInfiniteStamina)
+        {
+            staminaFillRect.anchorMax = Vector2.one;
+            staminaFillImage.color = new Color(0.24f, 0.94f, 0.46f);
+            staminaValueText.text = $"INF ({Mathf.CeilToInt(playerMovement.InfiniteStaminaRemaining)}s)";
+            return;
+        }
         float max = playerMovement.MaxStamina;
         float current = playerMovement.CurrentStamina;
         float ratio = max > 0f ? Mathf.Clamp01(current / max) : 0f;
@@ -349,9 +433,44 @@ public class PlayerInventoryUI : MonoBehaviour
         staminaValueText.text = $"{Mathf.RoundToInt(current)}";
     }
 
+    private void UseMedicalSlot()
+    {
+        if (inventory == null) return;
+        PlayerInventory.Slot med = inventory.MedicalSlot;
+        if (med == null || med.IsEmpty || med.item.Category != ItemCategory.Medical) return;
+
+        float heal = med.item.HealAmount;
+        float stamDur = med.item.InfiniteStaminaDuration;
+        if (heal <= 0f && stamDur <= 0f)
+        {
+            string lower = med.item.ItemName.ToLowerInvariant();
+            if (lower.Contains("adrenaline")) stamDur = 10f;
+            else if (lower.Contains("first aid")) heal = 70f;
+            else heal = 20f;
+        }
+
+        bool used = false;
+        if (heal > 0f && playerHealth != null && playerHealth.Heal(heal))
+            used = true;
+
+        if (stamDur > 0f && playerMovement != null)
+        {
+            playerMovement.ActivateInfiniteStamina(stamDur);
+            used = true;
+        }
+
+        if (used)
+        {
+            inventory.ConsumeOneFromMedicalSlot();
+            RefreshHotbar();
+            RefreshVitals();
+        }
+    }
+
     private void HandleInventoryChanged()
     {
         RefreshInventory();
+        RefreshHotbar();
         RefreshAmmo();
     }
 
@@ -443,13 +562,13 @@ public class PlayerInventoryUI : MonoBehaviour
 
     private void RefreshHotbar()
     {
-        if (hotbarObj == null || equipmentManager == null) return;
+        if (hotbarObj == null) return;
 
-        int active = equipmentManager.CurrentSlot;
+        int active = equipmentManager != null ? equipmentManager.CurrentSlot : 0;
         for (int i = 0; i < 4; i++)
         {
             int slot = i + 1;
-            bool hasItem = equipmentManager.HasSlotItem(slot);
+            bool hasItem = equipmentManager != null && equipmentManager.HasSlotItem(slot);
             bool selected = !isOpen && active == slot;
 
             hotbarActiveFrames[i].enabled = selected;
@@ -458,7 +577,7 @@ public class PlayerInventoryUI : MonoBehaviour
 
             if (slot <= 3 && hotbarSlots[i] != null)
             {
-                WeaponData data = equipmentManager.GetSlotWeaponData(slot);
+                WeaponData data = equipmentManager != null ? equipmentManager.GetSlotWeaponData(slot) : null;
                 ItemDefinition item = data != null ? GetOrCreateItemForWeapon(data) : null;
                 hotbarSlots[i].SetSlotData(item, item != null ? 1 : 0);
                 if (item != null && item.Icon == null)
@@ -473,6 +592,16 @@ public class PlayerInventoryUI : MonoBehaviour
                 hotbarIcons[i].sprite = hookIcon;
                 hotbarIcons[i].color = Color.white;
             }
+        }
+
+        if (hotbarSlots[4] != null && inventory != null)
+        {
+            PlayerInventory.Slot med = inventory.MedicalSlot;
+            bool hasMed = med != null && !med.IsEmpty;
+            hotbarSlots[4].SetSlotData(hasMed ? med.item : null, hasMed ? med.amount : 0);
+            hotbarActiveFrames[4].enabled = false;
+            hotbarKeys[4].color = hasMed ? new Color(0.24f, 0.94f, 0.46f) : new Color(0.70f, 0.76f, 0.84f);
+            hotbarNames[4].text = hasMed ? string.Empty : "MED";
         }
     }
 
@@ -574,9 +703,73 @@ public class PlayerInventoryUI : MonoBehaviour
             UnequipToInventory(draggingSlot.SlotIndex + 1, target.SlotIndex);
         else if (fromType == SlotContainerType.Equipment && toType == SlotContainerType.Chest)
             UnequipToChest(draggingSlot.SlotIndex + 1, target.SlotIndex);
+        else if (fromType == SlotContainerType.Inventory && toType == SlotContainerType.MedicalSlot)
+            inventory.EquipMedicalFromInventory(draggingSlot.SlotIndex);
+        else if (fromType == SlotContainerType.Chest && toType == SlotContainerType.MedicalSlot)
+            EquipMedicalFromChest(draggingSlot.SlotIndex);
+        else if (fromType == SlotContainerType.MedicalSlot && toType == SlotContainerType.Inventory)
+            inventory.UnequipMedicalToInventory(target.SlotIndex);
+        else if (fromType == SlotContainerType.MedicalSlot && toType == SlotContainerType.Chest)
+            UnequipMedicalToChest(target.SlotIndex);
 
         EndDrag();
         RefreshAll();
+    }
+
+    private void EquipMedicalFromChest(int chestIndex)
+    {
+        if (openChest == null || inventory == null) return;
+        PlayerInventory.Slot src = openChest.GetSlot(chestIndex);
+        if (src == null || src.IsEmpty || src.item.Category != ItemCategory.Medical) return;
+
+        PlayerInventory.Slot med = inventory.MedicalSlot;
+        if (med.IsEmpty)
+        {
+            inventory.SetMedicalSlotDirect(src.item, src.amount);
+            openChest.SetSlotDirect(chestIndex, null, 0);
+        }
+        else if (med.item == src.item && med.amount < med.item.MaxStackSize)
+        {
+            int moved = Mathf.Min(src.amount, med.item.MaxStackSize - med.amount);
+            inventory.SetMedicalSlotDirect(med.item, med.amount + moved);
+            openChest.SetSlotDirect(chestIndex, src.amount - moved > 0 ? src.item : null, src.amount - moved);
+        }
+        else
+        {
+            ItemDefinition oldItem = med.item;
+            int oldAmt = med.amount;
+            inventory.SetMedicalSlotDirect(src.item, src.amount);
+            openChest.SetSlotDirect(chestIndex, oldItem, oldAmt);
+        }
+    }
+
+    private void UnequipMedicalToChest(int targetChestIndex)
+    {
+        if (openChest == null || inventory == null) return;
+        PlayerInventory.Slot med = inventory.MedicalSlot;
+        if (med == null || med.IsEmpty) return;
+
+        PlayerInventory.Slot dst = openChest.GetSlot(targetChestIndex);
+        if (dst == null) return;
+
+        if (dst.IsEmpty)
+        {
+            openChest.SetSlotDirect(targetChestIndex, med.item, med.amount);
+            inventory.SetMedicalSlotDirect(null, 0);
+        }
+        else if (dst.item == med.item && dst.amount < dst.item.MaxStackSize)
+        {
+            int moved = Mathf.Min(med.amount, dst.item.MaxStackSize - dst.amount);
+            openChest.SetSlotDirect(targetChestIndex, dst.item, dst.amount + moved);
+            inventory.SetMedicalSlotDirect(med.amount - moved > 0 ? med.item : null, med.amount - moved);
+        }
+        else if (dst.item.Category == ItemCategory.Medical)
+        {
+            ItemDefinition oldItem = dst.item;
+            int oldAmt = dst.amount;
+            openChest.SetSlotDirect(targetChestIndex, med.item, med.amount);
+            inventory.SetMedicalSlotDirect(oldItem, oldAmt);
+        }
     }
 
     private void EquipFromInventory(int invIndex, int targetEquipSlot)
@@ -686,6 +879,10 @@ public class PlayerInventoryUI : MonoBehaviour
                     equipmentManager.UnequipSlot(equipSlot);
             }
         }
+        else if (slot.ContainerType == SlotContainerType.MedicalSlot)
+        {
+            inventory.UnequipMedicalToInventory(-1);
+        }
         HideHoverLabel();
         RefreshAll();
     }
@@ -696,10 +893,17 @@ public class PlayerInventoryUI : MonoBehaviour
         {
             openChest?.Take(slot.SlotIndex, inventory);
         }
-        else if (slot.ContainerType == SlotContainerType.Inventory && equipmentManager != null && slot.CurrentItem?.LinkedWeapon != null)
+        else if (slot.ContainerType == SlotContainerType.Inventory && slot.CurrentItem != null)
         {
-            int targetEquipSlot = equipmentManager.GetSlotForWeapon(slot.CurrentItem.LinkedWeapon);
-            EquipFromInventory(slot.SlotIndex, targetEquipSlot);
+            if (slot.CurrentItem.Category == ItemCategory.Medical)
+            {
+                inventory.EquipMedicalFromInventory(slot.SlotIndex);
+            }
+            else if (equipmentManager != null && slot.CurrentItem.LinkedWeapon != null)
+            {
+                int targetEquipSlot = equipmentManager.GetSlotForWeapon(slot.CurrentItem.LinkedWeapon);
+                EquipFromInventory(slot.SlotIndex, targetEquipSlot);
+            }
         }
         HideHoverLabel();
         RefreshAll();
@@ -826,7 +1030,7 @@ public class PlayerInventoryUI : MonoBehaviour
         BuildBottomHud(canvasObj.transform);
         BuildVitalsHud(canvasObj.transform);
         BuildTimerHud(canvasObj.transform);
-        BuildTimeUpOverlay(canvasObj.transform);
+        BuildResultOverlay(canvasObj.transform);
 
         dragGhost = CreateObj("DragGhost", canvasObj.transform);
         dragGhostRect = dragGhost.GetComponent<RectTransform>();
@@ -852,7 +1056,7 @@ public class PlayerInventoryUI : MonoBehaviour
         dragGhost.SetActive(false);
         hoverLabel.SetActive(false);
         ammoPanel.SetActive(false);
-        timeUpOverlay.SetActive(false);
+        resultOverlay.SetActive(false);
     }
 
     private void BuildTimerHud(Transform parent)
@@ -869,44 +1073,59 @@ public class PlayerInventoryUI : MonoBehaviour
         Stretch(timerText.rectTransform, 14, 0, 14, 0);
     }
 
-    private void BuildTimeUpOverlay(Transform parent)
+    private void BuildResultOverlay(Transform parent)
     {
-        timeUpOverlay = CreateObj("TimeUpOverlay", parent);
-        Stretch(timeUpOverlay.GetComponent<RectTransform>(), 0, 0, 0, 0);
-        timeUpOverlay.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.06f, 0.85f);
+        resultOverlay = CreateObj("ResultOverlay", parent);
+        Stretch(resultOverlay.GetComponent<RectTransform>(), 0, 0, 0, 0);
+        resultOverlay.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.06f, 0.85f);
 
-        GameObject card = CreateObj("TimeUpCard", timeUpOverlay.transform);
+        GameObject card = CreateObj("ResultCard", resultOverlay.transform);
         RectTransform cRt = card.GetComponent<RectTransform>();
         cRt.anchorMin = cRt.anchorMax = cRt.pivot = new Vector2(0.5f, 0.5f);
-        cRt.sizeDelta = new Vector2(460f, 250f);
+        cRt.sizeDelta = new Vector2(540f, 290f);
         SetSlicedImage(card, frameSprite, Color.white, true);
 
-        TextMeshProUGUI title = CreateText("Title", card.transform, 34, new Color(0.96f, 0.28f, 0.28f), TextAlignmentOptions.Center);
-        title.text = "TIME'S UP";
-        title.fontStyle = FontStyles.Bold;
-        RectTransform tRt = title.rectTransform;
+        resultTitleText = CreateText("Title", card.transform, 38, Color.white, TextAlignmentOptions.Center);
+        resultTitleText.fontStyle = FontStyles.Bold;
+        RectTransform tRt = resultTitleText.rectTransform;
         tRt.anchorMin = new Vector2(0f, 1f);
         tRt.anchorMax = new Vector2(1f, 1f);
         tRt.pivot = new Vector2(0.5f, 1f);
-        tRt.anchoredPosition = new Vector2(0f, -34f);
-        tRt.sizeDelta = new Vector2(-32f, 44f);
+        tRt.anchoredPosition = new Vector2(0f, -30f);
+        tRt.sizeDelta = new Vector2(-32f, 48f);
 
-        timeUpValueText = CreateText("LostLoot", card.transform, 20, new Color(0.98f, 0.80f, 0.16f), TextAlignmentOptions.Center);
-        timeUpValueText.fontStyle = FontStyles.Bold;
-        RectTransform vRt = timeUpValueText.rectTransform;
+        resultReasonText = CreateText("Reason", card.transform, 16, new Color(0.75f, 0.82f, 0.90f), TextAlignmentOptions.Center);
+        resultReasonText.fontStyle = FontStyles.Bold;
+        RectTransform rRt = resultReasonText.rectTransform;
+        rRt.anchorMin = new Vector2(0f, 1f);
+        rRt.anchorMax = new Vector2(1f, 1f);
+        rRt.pivot = new Vector2(0.5f, 1f);
+        rRt.anchoredPosition = new Vector2(0f, -84f);
+        rRt.sizeDelta = new Vector2(-32f, 24f);
+
+        resultValueText = CreateText("LootValue", card.transform, 24, new Color(0.98f, 0.80f, 0.16f), TextAlignmentOptions.Center);
+        resultValueText.fontStyle = FontStyles.Bold;
+        RectTransform vRt = resultValueText.rectTransform;
         vRt.anchorMin = new Vector2(0f, 1f);
         vRt.anchorMax = new Vector2(1f, 1f);
         vRt.pivot = new Vector2(0.5f, 1f);
-        vRt.anchoredPosition = new Vector2(0f, -94f);
-        vRt.sizeDelta = new Vector2(-32f, 34f);
+        vRt.anchoredPosition = new Vector2(0f, -120f);
+        vRt.sizeDelta = new Vector2(-32f, 36f);
 
-        GameObject btnObj = CreateObj("RestartButton", card.transform);
-        RectTransform bRt = btnObj.GetComponent<RectTransform>();
-        bRt.anchorMin = new Vector2(0.5f, 0f);
-        bRt.anchorMax = new Vector2(0.5f, 0f);
-        bRt.pivot = new Vector2(0.5f, 0f);
-        bRt.anchoredPosition = new Vector2(0f, 32f);
-        bRt.sizeDelta = new Vector2(240f, 58f);
+        GameObject btnRow = CreateObj("ButtonsRow", card.transform);
+        RectTransform brRt = btnRow.GetComponent<RectTransform>();
+        brRt.anchorMin = new Vector2(0.5f, 0f);
+        brRt.anchorMax = new Vector2(0.5f, 0f);
+        brRt.pivot = new Vector2(0.5f, 0f);
+        brRt.anchoredPosition = new Vector2(0f, 32f);
+        brRt.sizeDelta = new Vector2(460f, 58f);
+        HorizontalLayoutGroup btnHlg = btnRow.AddComponent<HorizontalLayoutGroup>();
+        btnHlg.spacing = 20f;
+        btnHlg.childAlignment = TextAnchor.MiddleCenter;
+        btnHlg.childControlWidth = btnHlg.childControlHeight = btnHlg.childForceExpandWidth = btnHlg.childForceExpandHeight = false;
+
+        GameObject btnObj = CreateObj("RestartButton", btnRow.transform);
+        btnObj.GetComponent<RectTransform>().sizeDelta = new Vector2(215f, 58f);
         Image btnImg = SetSlicedImage(btnObj, frameSprite, Color.white, true);
 
         Button btn = btnObj.AddComponent<Button>();
@@ -918,10 +1137,24 @@ public class PlayerInventoryUI : MonoBehaviour
         btn.colors = cb;
         btn.onClick.AddListener(OnRestartClicked);
 
-        TextMeshProUGUI btnTxt = CreateText("Label", btnObj.transform, 20, Color.white, TextAlignmentOptions.Center);
-        btnTxt.text = "RESTART";
-        btnTxt.fontStyle = FontStyles.Bold;
-        Stretch(btnTxt.rectTransform, 0, 0, 0, 0);
+        resultButtonText = CreateText("Label", btnObj.transform, 19, Color.white, TextAlignmentOptions.Center);
+        resultButtonText.text = "PLAY AGAIN";
+        resultButtonText.fontStyle = FontStyles.Bold;
+        Stretch(resultButtonText.rectTransform, 0, 0, 0, 0);
+
+        GameObject menuBtnObj = CreateObj("MainMenuButton", btnRow.transform);
+        menuBtnObj.GetComponent<RectTransform>().sizeDelta = new Vector2(215f, 58f);
+        Image mImg = SetSlicedImage(menuBtnObj, frameSprite, Color.white, true);
+
+        Button mBtn = menuBtnObj.AddComponent<Button>();
+        mBtn.targetGraphic = mImg;
+        mBtn.colors = cb;
+        mBtn.onClick.AddListener(OnMainMenuClicked);
+
+        TextMeshProUGUI mTxt = CreateText("Label", menuBtnObj.transform, 19, new Color(0.98f, 0.80f, 0.16f), TextAlignmentOptions.Center);
+        mTxt.text = "MAIN MENU";
+        mTxt.fontStyle = FontStyles.Bold;
+        Stretch(mTxt.rectTransform, 0, 0, 0, 0);
     }
 
     private void BuildVitalsHud(Transform parent)
@@ -984,7 +1217,7 @@ public class PlayerInventoryUI : MonoBehaviour
         RectTransform bRt = bottomRow.GetComponent<RectTransform>();
         bRt.anchorMin = bRt.anchorMax = bRt.pivot = new Vector2(0.5f, 0f);
         bRt.anchoredPosition = new Vector2(0f, 18f);
-        bRt.sizeDelta = new Vector2(660f, 120f);
+        bRt.sizeDelta = new Vector2(760f, 120f);
 
         HorizontalLayoutGroup hlg = bottomRow.AddComponent<HorizontalLayoutGroup>();
         hlg.spacing = 16f;
@@ -994,7 +1227,7 @@ public class PlayerInventoryUI : MonoBehaviour
         const float cellSize = 88f;
         const float spacing = 8f;
         const float pad = 16f;
-        float gridW = 4f * cellSize + 3f * spacing;
+        float gridW = 5f * cellSize + 4f * spacing;
 
         hotbarObj = CreateObj("EquipmentHotbar", bottomRow.transform);
         hotbarObj.GetComponent<RectTransform>().sizeDelta = new Vector2(gridW + pad * 2f, cellSize + pad * 2f);
@@ -1011,19 +1244,32 @@ public class PlayerInventoryUI : MonoBehaviour
         grid.cellSize = new Vector2(cellSize, cellSize);
         grid.spacing = new Vector2(spacing, spacing);
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = 4;
+        grid.constraintCount = 5;
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 5; i++)
         {
             GameObject slotObj = CreateObj($"EquipSlot_{i + 1}", gridObj.transform);
             SetSlicedImage(slotObj, slotSprite, Color.white, true);
 
             GameObject iconObj = CreateObj("Icon", slotObj.transform);
-            Stretch(iconObj.GetComponent<RectTransform>(), 8, 22, 8, 12);
+            Stretch(iconObj.GetComponent<RectTransform>(), 8, 20, 8, 12);
             Image icon = iconObj.AddComponent<Image>();
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             hotbarIcons[i] = icon;
+
+            Image medRarity = null;
+            TextMeshProUGUI medAmt = null;
+            if (i == 4)
+            {
+                GameObject rarityObj = CreateObj("RarityBorder", slotObj.transform);
+                Stretch(rarityObj.GetComponent<RectTransform>(), 0, 0, 0, 0);
+                medRarity = SetSlicedImage(rarityObj, rarityBorderSprite, Color.white, false);
+
+                medAmt = CreateText("Amt", slotObj.transform, 16, Color.white, TextAlignmentOptions.BottomRight);
+                medAmt.fontStyle = FontStyles.Bold;
+                Stretch(medAmt.rectTransform, 4, 4, 6, 4);
+            }
 
             TextMeshProUGUI keyTxt = CreateText("Key", slotObj.transform, 15, new Color(0.70f, 0.76f, 0.84f), TextAlignmentOptions.TopLeft);
             keyTxt.text = (i + 1).ToString();
@@ -1042,14 +1288,15 @@ public class PlayerInventoryUI : MonoBehaviour
             activeImg.enabled = false;
             hotbarActiveFrames[i] = activeImg;
 
-            if (i < 3)
+            if (i < 3 || i == 4)
             {
                 GameObject hoverObj = CreateObj("Hover", slotObj.transform);
                 Stretch(hoverObj.GetComponent<RectTransform>(), 0, 0, 0, 0);
                 Image hoverImg = SetSlicedImage(hoverObj, hoverSprite, Color.white, false);
 
                 InventorySlotUI slotUI = slotObj.AddComponent<InventorySlotUI>();
-                slotUI.Setup(this, SlotContainerType.Equipment, i, hoverImg, null, icon, null);
+                SlotContainerType slotType = i == 4 ? SlotContainerType.MedicalSlot : SlotContainerType.Equipment;
+                slotUI.Setup(this, slotType, i, hoverImg, medRarity, icon, medAmt);
                 hotbarSlots[i] = slotUI;
             }
         }

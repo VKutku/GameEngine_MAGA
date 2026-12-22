@@ -315,19 +315,19 @@ MonoBehaviour:
   lootChestPrefab: {fileID: 2941873255885169164, guid: 62068a20563c7ec46a146c7d8264b1f7, type: 3}
   militaryChestPrefab: {fileID: 2792920662031295567, guid: c4ed2a58a050f9b429163a3dc6282ad1, type: 3}
   medicalChestPrefab: {fileID: 3510264144102924014, guid: b9a62f2355c1e274da63dfe90517d7ff, type: 3}
-  militaryChestChance: 20
-  medicalChestChance: 20
-  maxLootChests: 45
+  militaryChestChance: 19
+  medicalChestChance: 15
+  maxLootChests: 58
   chestYawOffset: 180
   zombiePrefabs:
   - {fileID: 4558973535004141918, guid: 32b06c37e56cf35409132ff1534754a8, type: 3}
   - {fileID: 2406109160688949780, guid: 135c6ca1808f967428979b30ad8c8627, type: 3}
   - {fileID: 7305018845374548298, guid: 8388c3cd7631a9a47ba4fdf52850c27f, type: 3}
   - {fileID: 3388018968421395521, guid: 0075017f572cde24483d8c2fa2e131b9, type: 3}
-  zombieCount: 38
-  minZombieDistanceFromPlayer: 22
+  zombieCount: 115
+  minZombieDistanceFromPlayer: 18
   extractionPointPrefab: {fileID: 4653403327844854724, guid: 5477dc01225ea3847957b7de03880b44, type: 3}
-  maxExtractionPoints: 3
+  maxExtractionPoints: 2
   extractionSize: 2.2
   minExtractionDistanceFromPlayer: 30
   minDistanceBetweenExtractions: 40
@@ -3812,9 +3812,9 @@ MonoBehaviour:
   equipSlot4Action: {fileID: 8337685507948494696, guid: b344ebe1d8005ee409617d8ebae1a57e, type: 3}
   weaponHolder: {fileID: 1070485322}
   gadgetObject: {fileID: 689499255}
-  startingRifle: {fileID: 11400000, guid: c4819d26a6ae98546bbf5d99cde8ef4e, type: 2}
+  startingRifle: {fileID: 0}
   startingPistol: {fileID: 11400000, guid: 80d4df3a03a4b1d4ca495983edb8bee3, type: 2}
-  startingMelee: {fileID: 11400000, guid: 844b7b013c0f2444fa11ef123b1e0b87, type: 2}
+  startingMelee: {fileID: 11400000, guid: 8888c108691e98843a55137fdecfc6fb, type: 2}
 --- !u!114 &1601886463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3969,6 +3969,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventoryUI
   inventoryKey: 23
+  extractKey: 19
   lootDatabase: {fileID: 0}
   frameSprite: {fileID: 0}
   slotSprite: {fileID: 0}
@@ -3995,6 +3996,9 @@ MonoBehaviour:
   gridColumns: 12
   gridRows: 12
   slots: []
+  medicalSlot:
+    item: {fileID: 0}
+    amount: 0
 --- !u!114 &1601886475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4073,9 +4077,9 @@ MonoBehaviour:
   playerCamera: {fileID: 1171088145}
   flashlight: {fileID: 0}
   flashlightModelPrefab: {fileID: 678027067821970189, guid: 8cc4826aea010d24b9e55b7080783079, type: 3}
-  modelLocalPosition: {x: -0.32, y: -0.24, z: 0.52}
+  modelLocalPosition: {x: -0.36, y: -0.24, z: 0.52}
   modelLocalRotation: {x: 0, y: 0, z: 0}
-  modelLocalScale: {x: 1, y: 1, z: 1}
+  modelLocalScale: {x: 2, y: 2, z: 2}
   loweredOffset: {x: 0, y: -0.35, z: -0.1}
   modelMoveSpeed: 12
   lightLocalOffset: {x: -0.28, y: -0.2, z: 0.65}

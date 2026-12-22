@@ -17,8 +17,11 @@ MonoBehaviour:
   rarity: 2
   category: 1
   maxStackSize: 5
-  value: 350
+  value: 420
+  dropWeight: 50
   dropAmounts:
   - amount: 1
     chance: 100
   linkedWeapon: {fileID: 0}
+  healAmount: 0
+  infiniteStaminaDuration: 10

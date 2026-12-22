@@ -15,12 +15,12 @@ MonoBehaviour:
   weaponName: Shotgun
   category: 0
   weaponPrefab: {fileID: 8764558148098981935, guid: ed92b9b35af84cc458770b252fe60b1d, type: 3}
-  damage: 18
+  damage: 24
   fireRate: 0.85
-  range: 25
+  range: 26
   fireMode: 0
   pelletsPerShot: 6
-  spreadAngle: 4.5
+  spreadAngle: 4.2
   magazineSize: 6
   reloadTime: 2.2
   ammoItem: {fileID: 11400000, guid: 34e96211ecc848246a08f80e316b4e10, type: 2}

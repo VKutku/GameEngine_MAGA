@@ -4,7 +4,7 @@ using UnityEngine;
 public class RaidTimer : MonoBehaviour
 {
     [Header("Raid Duration")]
-    [SerializeField, Min(0f)] private float raidDurationMinutes = 5f;
+    [SerializeField, Min(0f)] private float raidDurationMinutes = 10f;
     [SerializeField, Range(0, 59)] private int extraSeconds = 0;
     [SerializeField, Min(0f)] private float warningThresholdSeconds = 60f;
     [SerializeField] private bool autoStartOnPlay = true;

@@ -58,17 +58,17 @@ namespace LowPolyMapGen
         public GameObject lootChestPrefab;
         public GameObject militaryChestPrefab;
         public GameObject medicalChestPrefab;
-        [Range(0f, 100f)] public float militaryChestChance = 20f;
-        [Range(0f, 100f)] public float medicalChestChance = 20f;
-        [Range(0, 120)] public int maxLootChests = 45;
+        [Range(0f, 100f)] public float militaryChestChance = 19f;
+        [Range(0f, 100f)] public float medicalChestChance = 15f;
+        [Range(0, 120)] public int maxLootChests = 58;
         public float chestYawOffset = 180f;
         public GameObject[] zombiePrefabs;
-        [Range(0, 120)] public int zombieCount = 38;
-        public float minZombieDistanceFromPlayer = 22f;
+        [Range(0, 250)] public int zombieCount = 115;
+        public float minZombieDistanceFromPlayer = 18f;
 
         [Header("Extraction Points")]
         public GameObject extractionPointPrefab;
-        [Range(1, 3)] public int maxExtractionPoints = 3;
+        [Range(1, 3)] public int maxExtractionPoints = 2;
         public float extractionSize = 2.2f;
         public float minExtractionDistanceFromPlayer = 30f;
         public float minDistanceBetweenExtractions = 40f;
@@ -980,7 +980,7 @@ namespace LowPolyMapGen
                 attempts++;
                 Vector3 candidate;
 
-                if (_interiorSpawnHints.Count > 0 && rng.NextDouble() < 0.35)
+                if (_interiorSpawnHints.Count > 0 && rng.NextDouble() < 0.40)
                 {
                     Vector3 hint = _interiorSpawnHints[rng.Next(_interiorSpawnHints.Count)];
                     candidate = hint + new Vector3(Mathf.Lerp(-3.5f, 3.5f, (float)rng.NextDouble()), 0.4f, Mathf.Lerp(-3.5f, 3.5f, (float)rng.NextDouble()));

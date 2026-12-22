@@ -1,3 +1,4 @@
+using LowPolyMapGen;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -65,6 +66,9 @@ public class PlayerChestInteraction : MonoBehaviour
 
         if (keyboard[interactKey].wasPressedThisFrame)
         {
+            if (ExtractionPoint.ActivePoint != null && !inventoryUI.IsOpen)
+                return;
+
             if (inventoryUI.OpenChestRef != null)
             {
                 inventoryUI.CloseAll();

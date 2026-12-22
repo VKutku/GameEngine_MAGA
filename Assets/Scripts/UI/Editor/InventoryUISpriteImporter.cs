@@ -17,6 +17,12 @@ public class InventoryUISpriteImporter : AssetPostprocessor
         ("Assets/Resources/UI/Icon_Equip_Hook.png", Vector4.zero)
     };
 
+    private static readonly string[] MenuBgPaths =
+    {
+        "Assets/Resources/UI/MainMenu_Background.jpg",
+        "Assets/Resources/UI/MainMenu_Background.png"
+    };
+
     [InitializeOnLoadMethod]
     private static void EnsureConfigured()
     {
@@ -29,11 +35,42 @@ public class InventoryUISpriteImporter : AssetPostprocessor
                 if (ApplySettings(importer, Sprites[i].border))
                     importer.SaveAndReimport();
             }
+
+            for (int i = 0; i < MenuBgPaths.Length; i++)
+            {
+                TextureImporter bgImporter = AssetImporter.GetAtPath(MenuBgPaths[i]) as TextureImporter;
+                if (bgImporter != null && ApplyFullArtSettings(bgImporter))
+                    bgImporter.SaveAndReimport();
+            }
+
+            string[] iconGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Art/ItemIcons" });
+            for (int i = 0; i < iconGuids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(iconGuids[i]);
+                TextureImporter iconImp = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (iconImp != null && ApplySettings(iconImp, Vector4.zero))
+                    iconImp.SaveAndReimport();
+            }
         };
     }
 
     private void OnPreprocessTexture()
     {
+        for (int i = 0; i < MenuBgPaths.Length; i++)
+        {
+            if (assetPath == MenuBgPaths[i])
+            {
+                ApplyFullArtSettings((TextureImporter)assetImporter);
+                return;
+            }
+        }
+
+        if (assetPath.StartsWith("Assets/Art/ItemIcons/"))
+        {
+            ApplySettings((TextureImporter)assetImporter, Vector4.zero);
+            return;
+        }
+
         for (int i = 0; i < Sprites.Length; i++)
         {
             if (assetPath == Sprites[i].path)
@@ -42,6 +79,17 @@ public class InventoryUISpriteImporter : AssetPostprocessor
                 return;
             }
         }
+    }
+
+    private static bool ApplyFullArtSettings(TextureImporter importer)
+    {
+        bool changed = false;
+        if (importer.textureType != TextureImporterType.Sprite) { importer.textureType = TextureImporterType.Sprite; changed = true; }
+        if (importer.spriteImportMode != SpriteImportMode.Single) { importer.spriteImportMode = SpriteImportMode.Single; changed = true; }
+        if (importer.mipmapEnabled) { importer.mipmapEnabled = false; changed = true; }
+        if (importer.filterMode != FilterMode.Bilinear) { importer.filterMode = FilterMode.Bilinear; changed = true; }
+        if (importer.maxTextureSize < 2048) { importer.maxTextureSize = 2048; changed = true; }
+        return changed;
     }
 
     private static bool ApplySettings(TextureImporter importer, Vector4 border)

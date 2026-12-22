@@ -15,15 +15,15 @@ MonoBehaviour:
   weaponName: Revolver
   category: 1
   weaponPrefab: {fileID: 9219093903014317024, guid: 7f1da459948e36e43b4ddb94b9f3f51f, type: 3}
-  damage: 24
-  fireRate: 0.4
+  damage: 48
+  fireRate: 0.42
   range: 80
   fireMode: 0
   pelletsPerShot: 1
   spreadAngle: 0.2
   magazineSize: 6
-  reloadTime: 1.6
-  ammoItem: {fileID: 0}
+  reloadTime: 1.5
+  ammoItem: {fileID: 11400000, guid: e23e1cd2ace62b848b62f82f61087b94, type: 2}
   recoilKickBack: 0.13
   recoilKickUp: 30
   recoilReturnSpeed: 9

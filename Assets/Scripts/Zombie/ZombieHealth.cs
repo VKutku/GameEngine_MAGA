@@ -10,8 +10,8 @@ public class ZombieHealth : MonoBehaviour
 
     [Header("Combat & Movement Stats")]
     [SerializeField] private float currentMoveSpeed = 4f;
-    [SerializeField] private float currentAttackDamage = 20f;
-    [SerializeField] private float biteAttackDamage = 5f;
+    [SerializeField] private float currentAttackDamage = 12f;
+    [SerializeField] private float biteAttackDamage = 4f;
 
     [Header("Visual Effects")]
     [SerializeField] private ParticleSystem bloodVfxPrefab;

@@ -37,8 +37,11 @@ public class ItemDefinition : ScriptableObject
     [SerializeField] private ItemCategory category = ItemCategory.General;
     [SerializeField, Min(1)] private int maxStackSize = 20;
     [SerializeField, Min(0)] private int value = 0;
+    [SerializeField, Range(1, 100)] private int dropWeight = 50;
     [SerializeField] private List<DropAmount> dropAmounts = new List<DropAmount>();
     [SerializeField] private WeaponData linkedWeapon;
+    [SerializeField, Min(0f)] private float healAmount = 0f;
+    [SerializeField, Min(0f)] private float infiniteStaminaDuration = 0f;
 
     public string ItemName => itemName;
     public Sprite Icon => icon;
@@ -46,7 +49,10 @@ public class ItemDefinition : ScriptableObject
     public ItemCategory Category => category;
     public int MaxStackSize => maxStackSize;
     public int Value => value;
+    public int DropWeight => dropWeight;
     public WeaponData LinkedWeapon => linkedWeapon;
+    public float HealAmount => healAmount;
+    public float InfiniteStaminaDuration => infiniteStaminaDuration;
 
     public static ItemDefinition CreateRuntimeWeaponItem(WeaponData weapon, Sprite iconSprite)
     {

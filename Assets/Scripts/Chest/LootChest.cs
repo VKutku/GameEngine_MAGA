@@ -16,15 +16,21 @@ public class LootChest : MonoBehaviour
     [SerializeField, Min(1)] private int chestSlots = 16;
 
     [Header("Normal Chest Settings")]
-    [SerializeField, Min(1)] private int minNormalItems = 3;
-    [SerializeField, Min(1)] private int maxNormalItems = 5;
-    [SerializeField, Range(0f, 100f)] private float commonChance = 60f;
-    [SerializeField, Range(0f, 100f)] private float rareChance = 27f;
-    [SerializeField, Range(0f, 100f)] private float epicChance = 10f;
+    [SerializeField, Min(1)] private int minNormalItems = 2;
+    [SerializeField, Min(1)] private int maxNormalItems = 4;
+    [SerializeField, Range(0f, 100f)] private float commonChance = 58f;
+    [SerializeField, Range(0f, 100f)] private float rareChance = 28f;
+    [SerializeField, Range(0f, 100f)] private float epicChance = 11f;
     [SerializeField, Range(0f, 100f)] private float legendaryChance = 3f;
 
     [Header("Military Chest Settings")]
+    [SerializeField, Range(1, 4)] private int minMilitaryAmmoTypes = 2;
+    [SerializeField, Range(1, 4)] private int maxMilitaryAmmoTypes = 3;
     [SerializeField, Range(0, 3)] private int militaryWeaponsToDrop = 1;
+
+    [Header("Medical Chest Settings")]
+    [SerializeField, Range(1, 4)] private int minMedicalItems = 2;
+    [SerializeField, Range(1, 4)] private int maxMedicalItems = 3;
 
     private readonly List<PlayerInventory.Slot> contents = new List<PlayerInventory.Slot>();
 
@@ -73,22 +79,41 @@ public class LootChest : MonoBehaviour
 
     private void PopulateMedicalChest()
     {
-        foreach (ItemDefinition item in lootDatabase.GetItemsByCategory(ItemCategory.Medical))
-            AddItemToContents(item);
+        List<ItemDefinition> pool = lootDatabase.GetItemsByCategory(ItemCategory.Medical);
+        if (pool.Count == 0) return;
+
+        int targetCount = UnityEngine.Random.Range(Mathf.Min(minMedicalItems, maxMedicalItems), Mathf.Max(minMedicalItems, maxMedicalItems) + 1);
+        for (int i = 0; i < targetCount && pool.Count > 0; i++)
+        {
+            ItemDefinition chosen = PickWeighted(pool);
+            if (chosen == null) break;
+            AddItemToContents(chosen);
+            pool.Remove(chosen);
+        }
     }
 
     private void PopulateMilitaryChest()
     {
-        foreach (ItemDefinition ammo in lootDatabase.GetItemsByCategory(ItemCategory.MilitaryAmmo))
-            AddItemToContents(ammo);
+        List<ItemDefinition> ammoPool = lootDatabase.GetItemsByCategory(ItemCategory.MilitaryAmmo);
+        int ammoCount = Mathf.Min(
+            UnityEngine.Random.Range(Mathf.Min(minMilitaryAmmoTypes, maxMilitaryAmmoTypes), Mathf.Max(minMilitaryAmmoTypes, maxMilitaryAmmoTypes) + 1),
+            ammoPool.Count);
+        for (int i = 0; i < ammoCount && ammoPool.Count > 0; i++)
+        {
+            ItemDefinition chosenAmmo = PickWeighted(ammoPool);
+            if (chosenAmmo == null) break;
+            AddItemToContents(chosenAmmo);
+            ammoPool.Remove(chosenAmmo);
+        }
 
         List<ItemDefinition> weapons = lootDatabase.GetItemsByCategory(ItemCategory.MilitaryWeapon);
         int count = Mathf.Min(militaryWeaponsToDrop, weapons.Count);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count && weapons.Count > 0; i++)
         {
-            int pick = UnityEngine.Random.Range(0, weapons.Count);
-            AddItemToContents(weapons[pick]);
-            weapons.RemoveAt(pick);
+            ItemDefinition chosenWeapon = PickWeighted(weapons);
+            if (chosenWeapon == null) break;
+            AddItemToContents(chosenWeapon);
+            weapons.Remove(chosenWeapon);
         }
     }
 
@@ -103,13 +128,34 @@ public class LootChest : MonoBehaviour
             if (pool.Count == 0) pool = lootDatabase.GetItemsByRarity(ItemRarity.Common);
             if (pool.Count == 0) continue;
 
-            ItemDefinition chosen = pool[UnityEngine.Random.Range(0, pool.Count)];
-            for (int attempt = 0; attempt < 8 && picked.Contains(chosen); attempt++)
-                chosen = pool[UnityEngine.Random.Range(0, pool.Count)];
+            List<ItemDefinition> available = new List<ItemDefinition>(pool.Count);
+            for (int k = 0; k < pool.Count; k++)
+                if (!picked.Contains(pool[k])) available.Add(pool[k]);
+
+            ItemDefinition chosen = PickWeighted(available.Count > 0 ? available : pool);
+            if (chosen == null) continue;
 
             picked.Add(chosen);
             AddItemToContents(chosen);
         }
+    }
+
+    private static ItemDefinition PickWeighted(List<ItemDefinition> pool)
+    {
+        if (pool == null || pool.Count == 0) return null;
+
+        int totalWeight = 0;
+        for (int i = 0; i < pool.Count; i++)
+            totalWeight += Mathf.Max(1, pool[i].DropWeight);
+
+        int roll = UnityEngine.Random.Range(0, totalWeight);
+        for (int i = 0; i < pool.Count; i++)
+        {
+            int w = Mathf.Max(1, pool[i].DropWeight);
+            if (roll < w) return pool[i];
+            roll -= w;
+        }
+        return pool[pool.Count - 1];
     }
 
     private ItemRarity RollRarity()

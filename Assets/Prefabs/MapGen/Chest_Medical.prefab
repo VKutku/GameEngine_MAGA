@@ -83,13 +83,17 @@ MonoBehaviour:
   chestType: 2
   lootDatabase: {fileID: 11400000, guid: 815c9204077618940b8fc8be7a7d62f1, type: 2}
   chestSlots: 16
-  minNormalItems: 3
-  maxNormalItems: 5
-  commonChance: 60
-  rareChance: 27
-  epicChance: 10
+  minNormalItems: 2
+  maxNormalItems: 4
+  commonChance: 58
+  rareChance: 28
+  epicChance: 11
   legendaryChance: 3
+  minMilitaryAmmoTypes: 2
+  maxMilitaryAmmoTypes: 3
   militaryWeaponsToDrop: 1
+  minMedicalItems: 2
+  maxMedicalItems: 3
 --- !u!65 &653289474496869105
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -69,11 +69,14 @@ namespace LowPolyMapGen.Editor
             city.lootChestPrefab = normalChest != null ? normalChest : chestPrefab;
             city.militaryChestPrefab = militaryChest;
             city.medicalChestPrefab = medicalChest;
-            city.maxLootChests = 45;
+            city.militaryChestChance = 19f;
+            city.medicalChestChance = 15f;
+            city.maxLootChests = 58;
             city.zombiePrefabs = zombies;
-            city.zombieCount = 38;
+            city.zombieCount = 115;
+            city.minZombieDistanceFromPlayer = 18f;
             city.extractionPointPrefab = manholePrefab;
-            city.maxExtractionPoints = 3;
+            city.maxExtractionPoints = 2;
 
             GameObject player = EnsurePlaytestPlayer(activeScene);
             if (player != null)
@@ -190,14 +193,18 @@ namespace LowPolyMapGen.Editor
             Undo.RecordObject(city, "Apply Larger Map & Chests");
             city.gridWidth = 17;
             city.gridDepth = 17;
-            city.maxLootChests = 45;
+            city.maxLootChests = 58;
+            city.militaryChestChance = 19f;
+            city.medicalChestChance = 15f;
             city.parkedVehicleCount = 28;
-            city.zombieCount = 38;
+            city.zombieCount = 115;
+            city.minZombieDistanceFromPlayer = 18f;
+            city.maxExtractionPoints = 2;
             city.GenerateRandomCity();
             EditorUtility.SetDirty(city);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             Selection.activeGameObject = city.gameObject;
-            Debug.Log("[CityMapGen] Applied larger map (17x17) and increased chests (45).");
+            Debug.Log("[CityMapGen] Applied balanced map settings (17x17, 58 chests, 115 zombies, 2 extractions).");
         }
 
         [MenuItem("Tools/City Map/Sync Latest Player From Main_Scene (Keep Current City)", false, 2)]
@@ -867,6 +874,16 @@ namespace LowPolyMapGen.Editor
 
             if (player.GetComponent<PlayerChestInteraction>() == null)
                 player.AddComponent<PlayerChestInteraction>();
+
+            EquipmentManager equipment = player.GetComponentInChildren<EquipmentManager>(true);
+            if (equipment != null)
+            {
+                SerializedObject eqSo = new SerializedObject(equipment);
+                eqSo.FindProperty("startingRifle").objectReferenceValue = null;
+                eqSo.FindProperty("startingPistol").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/ScriptableObjects/Weapons/Weapon_Pistol.asset");
+                eqSo.FindProperty("startingMelee").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/ScriptableObjects/Weapons/Weapon_Knife.asset");
+                eqSo.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             GrapplingHook hook = player.GetComponentInChildren<GrapplingHook>(true);
             if (hook != null)

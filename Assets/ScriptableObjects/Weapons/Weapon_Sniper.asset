@@ -15,8 +15,8 @@ MonoBehaviour:
   weaponName: Sniper
   category: 0
   weaponPrefab: {fileID: 7198475117077221984, guid: 2e84a515acb4bfd4293fd5bd68d0dd54, type: 3}
-  damage: 144
-  fireRate: 1.5
+  damage: 160
+  fireRate: 1.45
   range: 400
   fireMode: 0
   pelletsPerShot: 1
