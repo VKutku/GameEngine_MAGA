@@ -132,11 +132,13 @@ public static class LootItemGeneratorMenu
             CityMapGenerator city = root.GetComponentInChildren<CityMapGenerator>(true);
             if (city != null)
             {
-                city.maxLootChests = 58;
-                city.militaryChestChance = 19f;
-                city.medicalChestChance = 15f;
-                city.zombieCount = 115;
-                city.minZombieDistanceFromPlayer = 18f;
+                city.maxLootChests = 115;
+                city.outdoorStreetChests = 20;
+                city.militaryChestChance = 20f;
+                city.medicalChestChance = 16f;
+                city.zombieCount = 180;
+                city.initialNearbyZombieCount = 16;
+                city.minZombieDistanceFromPlayer = 15f;
                 city.maxExtractionPoints = 2;
                 EditorUtility.SetDirty(city);
                 modified = true;

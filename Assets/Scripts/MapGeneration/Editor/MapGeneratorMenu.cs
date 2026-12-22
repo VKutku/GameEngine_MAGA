@@ -69,12 +69,14 @@ namespace LowPolyMapGen.Editor
             city.lootChestPrefab = normalChest != null ? normalChest : chestPrefab;
             city.militaryChestPrefab = militaryChest;
             city.medicalChestPrefab = medicalChest;
-            city.militaryChestChance = 19f;
-            city.medicalChestChance = 15f;
-            city.maxLootChests = 58;
+            city.militaryChestChance = 20f;
+            city.medicalChestChance = 16f;
+            city.maxLootChests = 115;
+            city.outdoorStreetChests = 20;
             city.zombiePrefabs = zombies;
-            city.zombieCount = 115;
-            city.minZombieDistanceFromPlayer = 18f;
+            city.zombieCount = 180;
+            city.initialNearbyZombieCount = 16;
+            city.minZombieDistanceFromPlayer = 15f;
             city.extractionPointPrefab = manholePrefab;
             city.maxExtractionPoints = 2;
 
@@ -197,8 +199,9 @@ namespace LowPolyMapGen.Editor
             city.militaryChestChance = 19f;
             city.medicalChestChance = 15f;
             city.parkedVehicleCount = 28;
-            city.zombieCount = 115;
-            city.minZombieDistanceFromPlayer = 18f;
+            city.zombieCount = 180;
+            city.initialNearbyZombieCount = 16;
+            city.minZombieDistanceFromPlayer = 15f;
             city.maxExtractionPoints = 2;
             city.GenerateRandomCity();
             EditorUtility.SetDirty(city);

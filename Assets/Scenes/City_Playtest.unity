@@ -315,17 +315,17 @@ MonoBehaviour:
   lootChestPrefab: {fileID: 2941873255885169164, guid: 62068a20563c7ec46a146c7d8264b1f7, type: 3}
   militaryChestPrefab: {fileID: 2792920662031295567, guid: c4ed2a58a050f9b429163a3dc6282ad1, type: 3}
   medicalChestPrefab: {fileID: 3510264144102924014, guid: b9a62f2355c1e274da63dfe90517d7ff, type: 3}
-  militaryChestChance: 19
-  medicalChestChance: 15
-  maxLootChests: 58
+  militaryChestChance: 20
+  medicalChestChance: 16
+  maxLootChests: 115
   chestYawOffset: 180
   zombiePrefabs:
   - {fileID: 4558973535004141918, guid: 32b06c37e56cf35409132ff1534754a8, type: 3}
   - {fileID: 2406109160688949780, guid: 135c6ca1808f967428979b30ad8c8627, type: 3}
   - {fileID: 7305018845374548298, guid: 8388c3cd7631a9a47ba4fdf52850c27f, type: 3}
   - {fileID: 3388018968421395521, guid: 0075017f572cde24483d8c2fa2e131b9, type: 3}
-  zombieCount: 115
-  minZombieDistanceFromPlayer: 18
+  zombieCount: 180
+  minZombieDistanceFromPlayer: 15
   extractionPointPrefab: {fileID: 4653403327844854724, guid: 5477dc01225ea3847957b7de03880b44, type: 3}
   maxExtractionPoints: 2
   extractionSize: 2.2

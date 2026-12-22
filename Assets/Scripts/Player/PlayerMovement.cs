@@ -69,8 +69,9 @@ public class PlayerMovement : MonoBehaviour
     public float CurrentStamina => currentStamina;
     public float MaxStamina => maxStamina;
     public bool IsExhausted => isExhausted;
-    public bool HasInfiniteStamina => infiniteStaminaTimer > 0f;
-    public float InfiniteStaminaRemaining => infiniteStaminaTimer;
+    public bool AdminInfiniteStamina { get; set; }
+    public bool HasInfiniteStamina => AdminInfiniteStamina || infiniteStaminaTimer > 0f;
+    public float InfiniteStaminaRemaining => AdminInfiniteStamina ? 999f : infiniteStaminaTimer;
 
     private float infiniteStaminaTimer;
 
@@ -223,9 +224,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleStamina()
     {
-        if (infiniteStaminaTimer > 0f)
+        if (AdminInfiniteStamina || infiniteStaminaTimer > 0f)
         {
-            infiniteStaminaTimer = Mathf.Max(0f, infiniteStaminaTimer - Time.deltaTime);
+            if (infiniteStaminaTimer > 0f)
+                infiniteStaminaTimer = Mathf.Max(0f, infiniteStaminaTimer - Time.deltaTime);
             currentStamina = maxStamina;
             isExhausted = false;
             return;
@@ -273,13 +275,13 @@ public class PlayerMovement : MonoBehaviour
 
     public bool CanSpendStamina(float amount)
     {
-        if (infiniteStaminaTimer > 0f) return true;
+        if (AdminInfiniteStamina || infiniteStaminaTimer > 0f) return true;
         return !isExhausted && currentStamina >= amount;
     }
 
     public bool TrySpendStamina(float amount)
     {
-        if (infiniteStaminaTimer > 0f) return true;
+        if (AdminInfiniteStamina || infiniteStaminaTimer > 0f) return true;
         if (!CanSpendStamina(amount)) return false;
 
         currentStamina = Mathf.Max(0f, currentStamina - amount);

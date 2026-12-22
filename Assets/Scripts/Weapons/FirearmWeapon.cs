@@ -42,9 +42,17 @@ public class FirearmWeapon : MonoBehaviour
     private static readonly int ReloadAnimHash = Animator.StringToHash("Reload");
     private static readonly int FireAnimHash = Animator.StringToHash("Fire");
 
+    public static bool UnlimitedAmmo { get; set; }
     public WeaponData Data => weaponData;
     public int CurrentAmmo => currentAmmo;
     public bool IsReloading => isReloading;
+
+    public void RefreshAmmoDisplay()
+    {
+        if (UnlimitedAmmo && weaponData != null)
+            currentAmmo = weaponData.MagazineSize;
+        NotifyAmmoChanged();
+    }
 
     // (currentMagazineAmmo, reserveAmmo -> -1 means unlimited)
     public event Action<int, int> OnAmmoChanged;
@@ -177,6 +185,9 @@ public class FirearmWeapon : MonoBehaviour
         if (isReloading) return;
         if (Time.time < nextFireTime) return;
 
+        if (UnlimitedAmmo)
+            currentAmmo = weaponData.MagazineSize;
+
         if (currentAmmo <= 0)
         {
             if (!TryStartReload())
@@ -188,7 +199,8 @@ public class FirearmWeapon : MonoBehaviour
         }
 
         nextFireTime = Time.time + weaponData.FireRate;
-        currentAmmo--;
+        if (!UnlimitedAmmo)
+            currentAmmo--;
         Shoot();
         PlayOneShotClip(weaponData.AttackClip, weaponData.AttackVolume, true);
 
@@ -308,9 +320,8 @@ public class FirearmWeapon : MonoBehaviour
 
         int ammoNeeded = weaponData.MagazineSize - currentAmmo;
 
-        if (weaponData.AmmoItem == null)
+        if (UnlimitedAmmo || weaponData.AmmoItem == null)
         {
-            // Unlimited reserve ammo (e.g., Revolver)
             currentAmmo = weaponData.MagazineSize;
         }
         else if (playerInventory != null)
@@ -349,7 +360,7 @@ public class FirearmWeapon : MonoBehaviour
 
     public int GetReserveAmmo()
     {
-        if (weaponData == null || weaponData.AmmoItem == null)
+        if (UnlimitedAmmo || weaponData == null || weaponData.AmmoItem == null)
             return -1;
 
         return playerInventory != null ? playerInventory.GetItemCount(weaponData.AmmoItem) : 0;

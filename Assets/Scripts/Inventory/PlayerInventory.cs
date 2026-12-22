@@ -14,6 +14,7 @@ public class PlayerInventory : MonoBehaviour
 
     [SerializeField, Min(1)] private int gridColumns = 12;
     [SerializeField, Min(1)] private int gridRows = 12;
+    [SerializeField, Min(0)] private int startingPistolExtraMagazines = 2;
     [SerializeField] private List<Slot> slots = new List<Slot>();
     [SerializeField] private Slot medicalSlot = new Slot();
 
@@ -26,6 +27,27 @@ public class PlayerInventory : MonoBehaviour
     public event Action OnInventoryChanged;
 
     private void Awake() => EnsureGridCapacity();
+
+    private void Start()
+    {
+        GrantStartingPistolAmmo();
+    }
+
+    private void GrantStartingPistolAmmo()
+    {
+        if (startingPistolExtraMagazines <= 0) return;
+
+        EquipmentManager eq = GetComponent<EquipmentManager>();
+        if (eq == null) eq = GetComponentInChildren<EquipmentManager>(true);
+        if (eq == null) return;
+
+        WeaponData pistol = eq.GetSlotWeaponData(2);
+        if (pistol == null || pistol.AmmoItem == null) return;
+
+        int amount = pistol.MagazineSize * startingPistolExtraMagazines;
+        if (amount > 0)
+            AddItem(pistol.AmmoItem, amount);
+    }
 
     public void EnsureGridCapacity()
     {

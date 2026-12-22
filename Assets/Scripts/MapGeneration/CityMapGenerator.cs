@@ -58,13 +58,24 @@ namespace LowPolyMapGen
         public GameObject lootChestPrefab;
         public GameObject militaryChestPrefab;
         public GameObject medicalChestPrefab;
-        [Range(0f, 100f)] public float militaryChestChance = 19f;
-        [Range(0f, 100f)] public float medicalChestChance = 15f;
-        [Range(0, 120)] public int maxLootChests = 58;
+        [Range(0f, 100f)] public float militaryChestChance = 20f;
+        [Range(0f, 100f)] public float medicalChestChance = 16f;
+        [Range(0, 250)] public int maxLootChests = 115;
+        [Range(0, 60)] public int outdoorStreetChests = 20;
         public float chestYawOffset = 180f;
         public GameObject[] zombiePrefabs;
-        [Range(0, 250)] public int zombieCount = 115;
-        public float minZombieDistanceFromPlayer = 18f;
+        [Range(0, 300)] public int zombieCount = 180;
+        [Range(0, 40)] public int initialNearbyZombieCount = 16;
+        public float minZombieDistanceFromPlayer = 15f;
+
+        [Header("Dynamic Zombie Spawning & Respawn")]
+        public bool enableDynamicZombieSpawning = true;
+        [Min(2f)] public float zombieSpawnInterval = 12f;
+        [Range(1, 10)] public int zombiesPerWave = 3;
+        public float minDynamicSpawnDistance = 16f;
+        public float maxDynamicSpawnDistance = 40f;
+        [Min(5f)] public float zombieRespawnDelay = 25f;
+        [Range(20, 300)] public int maxAliveZombies = 220;
 
         [Header("Extraction Points")]
         public GameObject extractionPointPrefab;
@@ -72,6 +83,10 @@ namespace LowPolyMapGen
         public float extractionSize = 2.2f;
         public float minExtractionDistanceFromPlayer = 30f;
         public float minDistanceBetweenExtractions = 40f;
+
+        [Header("City Ambience")]
+        public AudioClip ambienceClip;
+        [Range(0f, 1f)] public float ambienceVolume = 0.45f;
 
         [Header("Debug & Seed Controls")]
         [Tooltip("F1 toggles Seed HUD, F5 generates a new random city (never conflicts with R).")]
@@ -91,9 +106,22 @@ namespace LowPolyMapGen
         private Transform _spawnPointMarker;
         private NavMeshSurface _navMeshSurface;
 
+        private class TrackedZombie
+        {
+            public ZombieHealth health;
+            public Vector3 homePos;
+            public bool pendingRespawn;
+            public float respawnTime;
+        }
+
         private readonly List<Transform> _lootAnchors = new List<Transform>();
         private readonly List<(Vector3 pos, bool horizontal)> _roadSpawnLanes = new List<(Vector3, bool)>();
         private readonly List<Vector3> _interiorSpawnHints = new List<Vector3>();
+        private readonly List<TrackedZombie> _trackedZombies = new List<TrackedZombie>();
+        private Transform _zombiesRoot;
+        private PlayerHealth _cachedPlayerHealth;
+        private AudioSource _ambienceSource;
+        private float _nextZombieWaveTime;
 
         private int _grappleLayer = -1;
         private int _enterableCount;
@@ -128,10 +156,36 @@ namespace LowPolyMapGen
                 GenerateCity(seed);
             else
                 GenerateRandomCity();
+
+            StartCityAmbience();
+        }
+
+        private void StartCityAmbience()
+        {
+            AudioClip clip = ambienceClip != null
+                ? ambienceClip
+                : Resources.Load<AudioClip>("Audio/City_Ambience");
+
+            if (clip == null) return;
+
+            if (_ambienceSource == null)
+                _ambienceSource = GetComponent<AudioSource>();
+            if (_ambienceSource == null)
+                _ambienceSource = gameObject.AddComponent<AudioSource>();
+
+            _ambienceSource.clip = clip;
+            _ambienceSource.loop = true;
+            _ambienceSource.playOnAwake = false;
+            _ambienceSource.spatialBlend = 0f;
+            _ambienceSource.volume = ambienceVolume;
+            if (!_ambienceSource.isPlaying)
+                _ambienceSource.Play();
         }
 
         private void Update()
         {
+            UpdateDynamicZombieSpawner();
+
             if (!enableDebugHotkeys) return;
 
             bool pressedF1 = false;
@@ -909,35 +963,94 @@ namespace LowPolyMapGen
         {
             _chestCount = 0;
             bool hasAnyChest = lootChestPrefab != null || militaryChestPrefab != null || medicalChestPrefab != null;
-            if (!hasAnyChest || maxLootChests <= 0 || _lootAnchors.Count == 0) return;
+            if (!hasAnyChest || (maxLootChests <= 0 && outdoorStreetChests <= 0)) return;
 
             System.Random rng = new System.Random(s);
-            List<Transform> shuffled = new List<Transform>(_lootAnchors);
-            for (int i = shuffled.Count - 1; i > 0; i--)
+            List<Transform> groundAnchors = new List<Transform>();
+            List<Transform> upperAnchors = new List<Transform>();
+            for (int i = 0; i < _lootAnchors.Count; i++)
             {
-                int j = rng.Next(i + 1);
-                (shuffled[i], shuffled[j]) = (shuffled[j], shuffled[i]);
+                if (_lootAnchors[i] == null) continue;
+                if (_lootAnchors[i].position.y < 2.2f)
+                    groundAnchors.Add(_lootAnchors[i]);
+                else
+                    upperAnchors.Add(_lootAnchors[i]);
             }
+
+            ShuffleList(groundAnchors, rng);
+            ShuffleList(upperAnchors, rng);
+
+            List<Transform> ordered = new List<Transform>(groundAnchors.Count + upperAnchors.Count);
+            ordered.AddRange(groundAnchors);
+            ordered.AddRange(upperAnchors);
 
             Transform root = new GameObject("LootChests").transform;
             root.SetParent(_cityRoot, false);
 
-            int toSpawn = Mathf.Min(maxLootChests, shuffled.Count);
+            int toSpawn = Mathf.Min(maxLootChests, ordered.Count);
             for (int i = 0; i < toSpawn; i++)
             {
-                Transform anchor = shuffled[i];
-                GameObject chestPrefab = PickChestPrefab(i, rng);
+                Transform anchor = ordered[i];
+                GameObject chestPrefab = PickChestPrefab(_chestCount, rng);
                 if (chestPrefab == null) continue;
 
                 Instantiate(chestPrefab, anchor.position, anchor.rotation * Quaternion.Euler(0f, chestYawOffset, 0f), root);
                 _chestCount++;
             }
 
+            SpawnOutdoorStreetChests(root, rng);
+
             if (Application.isPlaying)
             {
                 PlayerChestInteraction chestInteraction = FindAnyObjectByType<PlayerChestInteraction>();
                 if (chestInteraction != null)
                     chestInteraction.RefreshChests();
+            }
+        }
+
+        private void SpawnOutdoorStreetChests(Transform root, System.Random rng)
+        {
+            if (outdoorStreetChests <= 0 || _roadSpawnLanes.Count == 0) return;
+
+            List<(Vector3 pos, bool horizontal)> candidates = new List<(Vector3, bool)>(_roadSpawnLanes);
+            for (int i = candidates.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
+            }
+
+            int placed = 0;
+            for (int i = 0; i < candidates.Count && placed < outdoorStreetChests; i++)
+            {
+                var lane = candidates[i];
+                float side = rng.NextDouble() < 0.5 ? -1f : 1f;
+                Vector3 offset = lane.horizontal
+                    ? new Vector3(Mathf.Lerp(-3f, 3f, (float)rng.NextDouble()), 0f, side * 5.2f)
+                    : new Vector3(side * 5.2f, 0f, Mathf.Lerp(-3f, 3f, (float)rng.NextDouble()));
+
+                Vector3 pos = new Vector3(lane.pos.x + offset.x, 0.14f, lane.pos.z + offset.z);
+                if (Vector3.Distance(pos, PlayerSpawnPosition) < 8f) continue;
+
+                Vector3 worldPos = _cityRoot.TransformPoint(pos);
+                if (Physics.CheckSphere(worldPos + Vector3.up * 0.7f, 0.85f, ~0, QueryTriggerInteraction.Ignore))
+                    continue;
+
+                GameObject chestPrefab = PickChestPrefab(_chestCount, rng);
+                if (chestPrefab == null) continue;
+
+                float yaw = lane.horizontal ? (side > 0f ? 180f : 0f) : (side > 0f ? 270f : 90f);
+                Instantiate(chestPrefab, worldPos, Quaternion.Euler(0f, yaw + chestYawOffset, 0f), root);
+                _chestCount++;
+                placed++;
+            }
+        }
+
+        private static void ShuffleList<T>(List<T> list, System.Random rng)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
             }
         }
 
@@ -966,16 +1079,47 @@ namespace LowPolyMapGen
         private void SpawnZombies(int s)
         {
             _zombieSpawnedCount = 0;
-            if (zombiePrefabs == null || zombiePrefabs.Length == 0 || zombieCount <= 0) return;
+            _trackedZombies.Clear();
+            _nextZombieWaveTime = Time.time + zombieSpawnInterval;
+            if (zombiePrefabs == null || zombiePrefabs.Length == 0 || (zombieCount <= 0 && initialNearbyZombieCount <= 0)) return;
 
             System.Random rng = new System.Random(s);
             Transform root = new GameObject("Zombies").transform;
             root.SetParent(_cityRoot, false);
+            _zombiesRoot = root;
+
+            Vector3 playerRefPos = PlayerSpawnPosition;
+            int nearbySpawned = 0;
+            int nearbyAttempts = 0;
+            int maxNearbyAttempts = Mathf.Max(1, initialNearbyZombieCount) * 25;
+            float nearMin = Mathf.Max(12f, minZombieDistanceFromPlayer);
+            float nearMax = nearMin + 34f;
+
+            while (nearbySpawned < initialNearbyZombieCount && nearbyAttempts < maxNearbyAttempts)
+            {
+                nearbyAttempts++;
+                float angle = (float)(rng.NextDouble() * System.Math.PI * 2.0);
+                float dist = Mathf.Lerp(nearMin, nearMax, (float)rng.NextDouble());
+                Vector3 candidate = new Vector3(
+                    playerRefPos.x + Mathf.Cos(angle) * dist,
+                    playerRefPos.y + 0.5f,
+                    playerRefPos.z + Mathf.Sin(angle) * dist);
+
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 3f, NavMesh.AllAreas)) continue;
+                if (Mathf.Abs(hit.position.y - playerRefPos.y) > 4.5f) continue;
+                if (!Physics.Raycast(hit.position + Vector3.up * 0.5f, Vector3.down, 1.5f)) continue;
+                if (Vector3.Distance(hit.position, playerRefPos) < nearMin) continue;
+
+                GameObject prefab = PickRandom(zombiePrefabs, rng);
+                if (prefab == null) break;
+                SpawnAndTrackZombie(prefab, hit.position, (float)rng.NextDouble() * 360f, root);
+                nearbySpawned++;
+            }
 
             int attempts = 0;
-            int maxAttempts = zombieCount * 20;
+            int maxAttempts = Mathf.Max(1, zombieCount) * 20;
 
-            while (_zombieSpawnedCount < zombieCount && attempts < maxAttempts)
+            while (_zombieSpawnedCount < zombieCount + nearbySpawned && attempts < maxAttempts)
             {
                 attempts++;
                 Vector3 candidate;
@@ -992,21 +1136,198 @@ namespace LowPolyMapGen
                 }
                 else break;
 
-                if (Vector3.Distance(candidate, PlayerSpawnPosition) < minZombieDistanceFromPlayer) continue;
+                if (Vector3.Distance(candidate, playerRefPos) < minZombieDistanceFromPlayer) continue;
 
                 if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
                 {
                     if (Mathf.Abs(hit.position.y - candidate.y) > 1.2f) continue;
                     if (!Physics.Raycast(hit.position + Vector3.up * 0.5f, Vector3.down, 1.5f)) continue;
-                    if (Vector3.Distance(hit.position, PlayerSpawnPosition) < minZombieDistanceFromPlayer) continue;
+                    if (Vector3.Distance(hit.position, playerRefPos) < minZombieDistanceFromPlayer) continue;
                     GameObject prefab = PickRandom(zombiePrefabs, rng);
                     if (prefab == null) break;
-                    GameObject zObj = Instantiate(prefab, hit.position, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f), root);
-                    NavMeshAgent agent = zObj.GetComponent<NavMeshAgent>();
-                    if (agent != null) agent.Warp(hit.position);
-                    _zombieSpawnedCount++;
+                    SpawnAndTrackZombie(prefab, hit.position, (float)rng.NextDouble() * 360f, root);
                 }
             }
+        }
+
+        private void SpawnAndTrackZombie(GameObject prefab, Vector3 pos, float yaw, Transform parent)
+        {
+            GameObject zObj = Instantiate(prefab, pos, Quaternion.Euler(0f, yaw, 0f), parent);
+            NavMeshAgent agent = zObj.GetComponent<NavMeshAgent>();
+            if (agent != null) agent.Warp(pos);
+            ZombieHealth zh = zObj.GetComponent<ZombieHealth>();
+            _trackedZombies.Add(new TrackedZombie
+            {
+                health = zh,
+                homePos = pos,
+                pendingRespawn = false,
+                respawnTime = 0f
+            });
+            _zombieSpawnedCount++;
+        }
+
+        private void UpdateDynamicZombieSpawner()
+        {
+            if (!Application.isPlaying || !enableDynamicZombieSpawning || Time.timeScale <= 0f) return;
+            if (zombiePrefabs == null || zombiePrefabs.Length == 0 || _cityRoot == null) return;
+
+            if (playerTransform == null)
+            {
+                GameObject tagged = GameObject.FindGameObjectWithTag("Player");
+                if (tagged != null) playerTransform = tagged.transform;
+            }
+            if (playerTransform == null) return;
+
+            if (_cachedPlayerHealth == null)
+                _cachedPlayerHealth = playerTransform.GetComponent<PlayerHealth>();
+            if (_cachedPlayerHealth != null && _cachedPlayerHealth.IsDead) return;
+
+            if (_zombiesRoot == null)
+            {
+                GameObject r = new GameObject("Zombies");
+                r.transform.SetParent(_cityRoot, false);
+                _zombiesRoot = r.transform;
+            }
+
+            Vector3 playerPos = playerTransform.position;
+            float now = Time.time;
+            int aliveCount = 0;
+
+            for (int i = 0; i < _trackedZombies.Count; i++)
+            {
+                TrackedZombie entry = _trackedZombies[i];
+                bool dead = entry.health == null || entry.health.IsDead;
+
+                if (!dead)
+                {
+                    aliveCount++;
+                    continue;
+                }
+
+                if (!entry.pendingRespawn)
+                {
+                    entry.pendingRespawn = true;
+                    entry.respawnTime = now + Mathf.Max(5f, zombieRespawnDelay);
+                    continue;
+                }
+
+                if (now >= entry.respawnTime && aliveCount < maxAliveZombies)
+                {
+                    if (TryFindSameZoneRespawnPoint(entry.homePos, playerPos, out Vector3 respawnPos))
+                    {
+                        GameObject prefab = zombiePrefabs[Random.Range(0, zombiePrefabs.Length)];
+                        if (prefab != null)
+                        {
+                            GameObject zObj = Instantiate(prefab, respawnPos, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), _zombiesRoot);
+                            NavMeshAgent agent = zObj.GetComponent<NavMeshAgent>();
+                            if (agent != null) agent.Warp(respawnPos);
+                            entry.health = zObj.GetComponent<ZombieHealth>();
+                            entry.pendingRespawn = false;
+                            aliveCount++;
+                            _zombieSpawnedCount++;
+                        }
+                    }
+                    else
+                    {
+                        entry.respawnTime = now + 4f;
+                    }
+                }
+            }
+
+            if (now < _nextZombieWaveTime) return;
+            _nextZombieWaveTime = now + Mathf.Max(2f, zombieSpawnInterval);
+
+            int slotsLeft = maxAliveZombies - aliveCount;
+            if (slotsLeft <= 0) return;
+
+            int toSpawn = Mathf.Min(zombiesPerWave, slotsLeft);
+            Vector3 fwd = playerTransform.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude > 0.001f) fwd.Normalize();
+
+            float minDist = Mathf.Max(10f, minDynamicSpawnDistance);
+            float maxDist = Mathf.Max(minDist + 4f, maxDynamicSpawnDistance);
+
+            for (int i = 0; i < toSpawn; i++)
+            {
+                if (!TryFindDynamicSpawnPoint(playerPos, fwd, minDist, maxDist, true, out Vector3 spawnPos))
+                {
+                    if (!TryFindDynamicSpawnPoint(playerPos, fwd, minDist, maxDist, false, out spawnPos))
+                        continue;
+                }
+
+                GameObject prefab = zombiePrefabs[Random.Range(0, zombiePrefabs.Length)];
+                if (prefab == null) continue;
+                SpawnAndTrackZombie(prefab, spawnPos, Random.Range(0f, 360f), _zombiesRoot);
+            }
+        }
+
+        private static bool TryFindSameZoneRespawnPoint(Vector3 homePos, Vector3 playerPos, out Vector3 spawnPos)
+        {
+            const float minPlayerClearance = 13f;
+
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                float radius = attempt < 6 ? Random.Range(0f, 6f) : Random.Range(6f, 16f);
+                float angle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
+                Vector3 candidate = new Vector3(
+                    homePos.x + Mathf.Cos(angle) * radius,
+                    homePos.y + 0.5f,
+                    homePos.z + Mathf.Sin(angle) * radius);
+
+                if (Vector3.Distance(candidate, playerPos) < minPlayerClearance)
+                    continue;
+
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+                    continue;
+
+                if (Mathf.Abs(hit.position.y - homePos.y) > 3.5f)
+                    continue;
+
+                if (!Physics.Raycast(hit.position + Vector3.up * 0.5f, Vector3.down, 1.5f))
+                    continue;
+
+                if (Vector3.Distance(hit.position, playerPos) < minPlayerClearance)
+                    continue;
+
+                spawnPos = hit.position;
+                return true;
+            }
+
+            spawnPos = Vector3.zero;
+            return false;
+        }
+
+        private static bool TryFindDynamicSpawnPoint(Vector3 playerPos, Vector3 playerFwd, float minDist, float maxDist, bool avoidFrontCone, out Vector3 spawnPos)
+        {
+            for (int attempt = 0; attempt < 18; attempt++)
+            {
+                float angle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
+                Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                if (avoidFrontCone && playerFwd.sqrMagnitude > 0.001f && Vector3.Dot(playerFwd, dir) > 0.45f)
+                    continue;
+
+                float dist = Random.Range(minDist, maxDist);
+                Vector3 candidate = new Vector3(playerPos.x + dir.x * dist, playerPos.y + 0.5f, playerPos.z + dir.z * dist);
+
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+                    continue;
+
+                if (Mathf.Abs(hit.position.y - playerPos.y) > 4.5f)
+                    continue;
+
+                if (!Physics.Raycast(hit.position + Vector3.up * 0.5f, Vector3.down, 1.5f))
+                    continue;
+
+                if (Vector3.Distance(hit.position, playerPos) < minDist)
+                    continue;
+
+                spawnPos = hit.position;
+                return true;
+            }
+
+            spawnPos = Vector3.zero;
+            return false;
         }
 
         private void SpawnExtractionPoints(int s)

@@ -15,6 +15,7 @@ public class PlayerHealth : MonoBehaviour
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public bool IsDead => isDead;
+    public bool GodMode { get; set; }
 
     public event Action<float, float> OnHealthChanged;
     public event Action OnPlayerDied;
@@ -31,7 +32,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(float damage)
     {
-        if (isDead || damage <= 0f) return;
+        if (isDead || GodMode || damage <= 0f) return;
 
         currentHealth = Mathf.Clamp(currentHealth - damage, 0f, maxHealth);
         Debug.Log($"[PLAYER] damage taken!: {damage} | Current HP: {currentHealth} / {maxHealth}");
